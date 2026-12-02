@@ -7,6 +7,7 @@ import { jwtDecode } from 'jwt-decode';
 import { environment } from '../../../environments/environment';
 import { AuthResponse, CompanyRegistrationRequest, LoginRequest, RegistrationCompletionRequest } from '../models/auth.models';
 import { InviteRequest } from '../models/admin.models';
+import { RegistrationInfo } from '../models/payroll.models';
 import { ForgotPasswordRequest } from '../models/auth.models';
 import { ResetPasswordRequest } from '../models/auth.models';
 
@@ -59,6 +60,11 @@ export class AuthService {
         return throwError(() => error);
       })
     );
+  }
+
+  /** Who is registering with this invitation link: decides between the W-9 and the W-4 form. */
+  getRegistrationInfo(token: string): Observable<RegistrationInfo> {
+    return this.http.get<RegistrationInfo>(`${this.AUTH_URL}/registration-info`, { params: { token } });
   }
 
   inviteWorker(data: InviteRequest): Observable<string> {

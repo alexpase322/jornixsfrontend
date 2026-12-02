@@ -1,34 +1,78 @@
-<div class="bg-gray-800 p-6 rounded-lg shadow-lg max-w-lg mx-auto">
-    <h2 class="text-2xl font-bold mb-4 text-white">Edit Worker</h2>
-    <form [formGroup]="editForm" (ngSubmit)="saveChanges()">
-        <div class="mb-4">
-            <label class="block text-gray-300 text-sm font-bold mb-2">Full Name</label>
-            <input formControlName="fullName" class="form-input">
+<div class="mx-auto max-w-xl">
+    <header class="ui-page-header">
+        <div>
+            <p class="ui-eyebrow">Team</p>
+            <h1 class="ui-title">Edit worker</h1>
+            <p *ngIf="worker() as w" class="ui-subtitle">{{ w.fullName || w.email }}</p>
         </div>
-        <div class="mb-4">
-            <label class="block text-gray-300 text-sm font-bold mb-2">Hourly Rate</label>
-            <input formControlName="hourlyRate" type="number" class="form-input">
-        </div>
-        <div class="mb-4">
-            <label for="workLocationId" class="block text-gray-300 text-sm font-bold mb-2">Workplace</label>
-            <select id="workLocationId" formControlName="workLocationId" class="form-input">
-                <option [ngValue]="null">Unassigned</option>
-                <option *ngFor="let loc of locations()" [value]="loc.id">{{ loc.name }}</option>
-            </select>
-        </div>
-        <div class="mb-6">
-            <label class="flex items-center text-gray-300">
+    </header>
+
+    <form [formGroup]="editForm" (ngSubmit)="saveChanges()" class="ui-card p-5 sm:p-6">
+        <div class="space-y-5">
+            <div>
+                <label for="fullName" class="ui-label">Full name</label>
+                <input id="fullName" formControlName="fullName" class="form-input">
+            </div>
+            <div>
+                <label for="workerType" class="ui-label">Worker type</label>
+                <select id="workerType" formControlName="workerType" class="form-input">
+                    <option value="CONTRACTOR_1099">1099 contractor (no taxes withheld)</option>
+                    <option value="EMPLOYEE_W2">W-2 employee (taxes withheld from each paycheck)</option>
+                </select>
+                <p *ngIf="worker() && editForm.get('workerType')?.value !== worker()?.workerType" class="mt-1.5 text-xs text-amber-300">
+                    Changing the type affects future payrolls only. Payrolls already finalized stay as they are.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                    <label for="hourlyRate" class="ui-label">Hourly rate ($)</label>
+                    <input id="hourlyRate" formControlName="hourlyRate" type="number" class="form-input font-mono">
+                </div>
+                <div>
+                    <label for="workLocationId" class="ui-label">Workplace</label>
+                    <select id="workLocationId" formControlName="workLocationId" class="form-input">
+                        <option [ngValue]="null">Unassigned</option>
+                        <option *ngFor="let loc of locations()" [value]="loc.id">{{ loc.name }}</option>
+                    </select>
+                </div>
+            </div>
+            <label class="flex cursor-pointer items-center gap-3 text-sm text-mist-200">
                 <input formControlName="active" type="checkbox" class="form-checkbox">
-                <span class="ml-2">Active Account</span>
+                <span>Active account</span>
             </label>
         </div>
-        <div class="flex items-center gap-4">
-            <button type="submit" [disabled]="editForm.invalid" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded w-full disabled:bg-gray-500">
-                Save Changes
-            </button>
-            <a routerLink="/admin/workers" class="bg-gray-600 hover:bg-gray-700 text-white text-center font-bold py-2 px-4 rounded w-full">
+        <div class="mt-7 grid grid-cols-2 gap-3 border-t border-white/[0.08] pt-5">
+            <a routerLink="/admin/workers" class="ui-btn ui-btn-secondary">
                 Cancel
             </a>
+            <button type="submit" [disabled]="editForm.invalid" class="ui-btn ui-btn-primary">
+                Save changes
+            </button>
         </div>
     </form>
+
+    <!-- Form W-4: only for workers already saved as W-2 employees -->
+    <section *ngIf="worker()?.workerType === 'EMPLOYEE_W2'" class="ui-card mt-6 p-5 sm:p-6" aria-labelledby="w4-heading">
+        <div class="flex items-center justify-between gap-3">
+            <h2 id="w4-heading" class="ui-h3">Form W-4</h2>
+            <span class="ui-badge" [ngClass]="worker()?.hasW4 ? 'ui-badge-success' : 'ui-badge-warning'">
+                {{ worker()?.hasW4 ? 'On file' : 'Missing' }}
+            </span>
+        </div>
+        <p *ngIf="worker()?.hasW4" class="mt-2 text-sm text-mist-300">
+            On file. It decides how much federal income tax is withheld from each paycheck.
+        </p>
+        <p *ngIf="!worker()?.hasW4" class="mt-2 text-sm text-amber-200">
+            Not on file. Until it is, federal income tax is withheld as Single with no adjustments.
+        </p>
+        <div class="mt-4 flex flex-wrap gap-3">
+            <a [routerLink]="['/admin/workers', workerId, 'w4']" class="ui-btn ui-btn-secondary">
+                {{ worker()?.hasW4 ? 'Update W-4' : 'Enter W-4' }}
+            </a>
+            <button *ngIf="worker()?.hasW4" type="button" (click)="downloadW4()" class="ui-btn ui-btn-ghost">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+                Download W-4 (PDF)
+            </button>
+        </div>
+    </section>
 </div>

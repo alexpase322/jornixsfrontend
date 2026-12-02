@@ -1,0 +1,85 @@
+<header class="ui-page-header">
+  <div>
+    <p class="ui-eyebrow">Pay</p>
+    <h1 class="ui-title">My pay stubs</h1>
+    <p class="ui-subtitle">One pay stub for each payroll your employer finalizes, with your hours, taxes withheld and net pay.</p>
+  </div>
+  <a routerLink="/worker/w4" class="ui-btn ui-btn-secondary">
+    My Form W-4
+  </a>
+</header>
+
+<div>
+
+  <p *ngIf="isLoading()" class="ui-card ui-empty">Loading pay stubs...</p>
+
+  <p *ngIf="!isLoading() && stubs().length === 0" class="ui-card ui-empty">
+    You have no pay stubs yet. They appear here each time your employer finalizes a payroll.
+  </p>
+
+  <!-- Phones: one card per pay stub, with net pay and the download button always in view -->
+  <ul *ngIf="stubs().length > 0" class="md:hidden space-y-3">
+    <li *ngFor="let stub of stubs()" class="ui-card p-4">
+      <div class="flex justify-between items-start gap-3">
+        <div>
+          <p class="text-white font-semibold">Paid {{ stub.payDate | date:'MM/dd/yyyy' }}</p>
+          <p class="text-gray-400 text-sm">{{ stub.periodStart | date:'MM/dd/yyyy' }} – {{ stub.periodEnd | date:'MM/dd/yyyy' }}</p>
+        </div>
+        <p class="text-emerald-300 font-medium font-mono text-lg">{{ stub.netPay | currency }}</p>
+      </div>
+      <dl class="grid grid-cols-3 gap-2 text-sm mt-3">
+        <div>
+          <dt class="text-gray-400">Hours</dt>
+          <dd class="text-white font-mono">{{ stub.regularHours + stub.overtimeHours | number:'1.2-2' }}</dd>
+        </div>
+        <div>
+          <dt class="text-gray-400">Gross</dt>
+          <dd class="text-white font-mono">{{ stub.grossPay | currency }}</dd>
+        </div>
+        <div>
+          <dt class="text-gray-400">Taxes</dt>
+          <dd class="text-white font-mono">{{ stub.totalEmployeeTaxes | currency }}</dd>
+        </div>
+      </dl>
+      <p *ngIf="stub.otherDeductions > 0" class="text-gray-400 text-sm mt-2">
+        Other deductions: <span class="text-white font-mono">{{ stub.otherDeductions | currency }}</span>
+      </p>
+      <button type="button" (click)="download(stub)" class="ui-btn ui-btn-secondary mt-3 w-full">
+        Download PDF
+      </button>
+    </li>
+  </ul>
+
+  <div *ngIf="stubs().length > 0" class="ui-card hidden overflow-x-auto md:block">
+    <table class="ui-table">
+      <thead>
+        <tr>
+          <th>Pay date</th>
+          <th>Pay period</th>
+          <th class="text-right">Hours</th>
+          <th class="text-right">Gross pay</th>
+          <th class="text-right">Taxes</th>
+          <th class="text-right">Other deductions</th>
+          <th class="text-right">Net pay</th>
+          <th class="text-right">PDF</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let stub of stubs()">
+          <td class="font-semibold">{{ stub.payDate | date:'MM/dd/yyyy' }}</td>
+          <td class="text-gray-300">{{ stub.periodStart | date:'MM/dd/yyyy' }} – {{ stub.periodEnd | date:'MM/dd/yyyy' }}</td>
+          <td class="text-right font-mono">{{ stub.regularHours + stub.overtimeHours | number:'1.2-2' }}</td>
+          <td class="text-right font-mono">{{ stub.grossPay | currency }}</td>
+          <td class="text-right font-mono">{{ stub.totalEmployeeTaxes | currency }}</td>
+          <td class="text-right font-mono">{{ stub.otherDeductions | currency }}</td>
+          <td class="text-right font-mono font-medium text-emerald-300">{{ stub.netPay | currency }}</td>
+          <td class="text-right">
+            <button type="button" (click)="download(stub)" class="ui-btn ui-btn-secondary ui-btn-sm">
+              Download
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

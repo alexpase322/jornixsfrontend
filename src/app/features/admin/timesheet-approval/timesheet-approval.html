@@ -1,30 +1,38 @@
-<div class="bg-gray-800 p-6 rounded-lg shadow-lg">
-  <h2 class="text-2xl font-bold mb-4 text-white">Timesheets Pending Approval</h2>
+<header class="ui-page-header">
+  <div>
+    <p class="ui-eyebrow">Approvals</p>
+    <h1 class="ui-title">Timesheets pending approval</h1>
+    <p class="ui-subtitle">Weeks your workers have submitted. Approved hours go to the payroll reports and to W-2 payroll.</p>
+  </div>
+  <span *ngIf="timesheets().length > 0" class="ui-badge ui-badge-warning self-start sm:self-auto">{{ timesheets().length }} waiting</span>
+</header>
+
+<div class="ui-card">
   <div class="overflow-x-auto">
-    <table class="min-w-full text-white">
+    <table class="ui-table">
       <thead>
-        <tr class="border-b border-gray-700">
-          <th class="th-style">Worker</th>
-          <th class="th-style">Week</th>
-          <th class="th-style">Actions</th>
+        <tr>
+          <th class="sm:pl-6">Worker</th>
+          <th>Week</th>
+          <th class="text-right sm:pr-6"><span class="sr-only">Actions</span></th>
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let ts of timesheets()" class="border-b border-gray-600 hover:bg-gray-700">
-          <td class="td-style">{{ ts.workerName }}</td>
-          <td class="td-style">{{ ts.weekStartDate | date:'MM/dd/yyyy' }} - {{ ts.weekEndDate | date:'MM/dd/yyyy' }}</td>
-          <td class="td-style space-x-2">
-            <button (click)="approve(ts.timesheetId)" class="bg-green-600 hover:bg-green-700 font-bold py-1 px-3 rounded">Approve</button>
-            <button (click)="reject(ts.timesheetId)" class="bg-red-600 hover:bg-red-700 font-bold py-1 px-3 rounded">Reject</button>
-            <a [routerLink]="['/admin/reports/detailed', ts.workerId]" 
+        <tr *ngFor="let ts of timesheets()">
+          <td class="font-medium text-white sm:pl-6">{{ ts.workerName }}</td>
+          <td class="whitespace-nowrap font-mono text-mist-300">{{ ts.weekStartDate | date:'MM/dd/yyyy' }} – {{ ts.weekEndDate | date:'MM/dd/yyyy' }}</td>
+          <td class="space-x-2 whitespace-nowrap text-right sm:pr-6">
+            <a [routerLink]="['/admin/reports/detailed', ts.workerId]"
                 [queryParams]="{ startDate: ts.weekStartDate, endDate: ts.weekEndDate }"
-                class="bg-blue-600 hover:bg-blue-700 font-bold py-1 px-3 rounded">
-                See Details
+                class="ui-btn ui-btn-ghost ui-btn-sm">
+                See details
             </a>
+            <button type="button" (click)="reject(ts.timesheetId)" class="ui-btn ui-btn-danger ui-btn-sm">Reject</button>
+            <button type="button" (click)="approve(ts.timesheetId)" class="ui-btn ui-btn-success ui-btn-sm">Approve</button>
           </td>
         </tr>
         <tr *ngIf="timesheets().length === 0">
-            <td colspan="3" class="text-center py-8 text-gray-500">There are no outstanding timesheets.</td>
+            <td colspan="3" class="ui-empty">There are no outstanding timesheets.</td>
         </tr>
       </tbody>
     </table>

@@ -5,11 +5,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth';
 import { CloudinaryService } from '../../core/services/cloudinary';
 import { ModalComponent } from '../../shared/modal/modal';
+import { AuthShellComponent } from '../../shared/auth-shell/auth-shell';
 
 @Component({
   selector: 'app-register-company',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ModalComponent],
+  imports: [CommonModule, ReactiveFormsModule, ModalComponent, AuthShellComponent],
   templateUrl: './register-company.html',
 })
 export class RegisterCompanyComponent implements OnInit {

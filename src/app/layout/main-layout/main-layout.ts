@@ -1,8 +1,9 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { AuthService } from '../../core/services/auth';
+import { ProfileService } from '../../core/services/profile';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../shared/breadcrumb/breadcrumb'; 
 
 @Component({
@@ -24,14 +25,25 @@ export class MainLayoutComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private activatedRoute = inject(ActivatedRoute);
+  private profileService = inject(ProfileService);
+  private platformId = inject(PLATFORM_ID);
   isTermsModalOpen = signal(false); // Nueva señal para el modal
   public mobileMenuOpen = signal(false);
   public userRole = this.authService.userRole;
   public breadcrumbs = signal<BreadcrumbItem[]>([]);
+  // W-2 employees get a "Pay Stubs" link; 1099 contractors do not have pay stubs
+  public isW2Employee = signal(false);
 
   constructor() {}
 
   ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId) && this.userRole() === 'ROLE_TRABAJADOR') {
+      this.profileService.getProfile().subscribe({
+        next: profile => this.isW2Employee.set(profile.workerType === 'EMPLOYEE_W2'),
+        error: () => this.isW2Employee.set(false)
+      });
+    }
+
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
     ).subscribe(() => {
@@ -46,6 +58,13 @@ export class MainLayoutComponent implements OnInit {
 
   closeMobileMenu(): void {
     this.mobileMenuOpen.set(false);
+  }
+
+  /** Moves keyboard focus past the navigation. A plain "#app-main" link would resolve against
+   *  the base href and load the home page instead. */
+  skipToContent(event: Event, main: HTMLElement): void {
+    event.preventDefault();
+    main.focus();
   }
 
   logout(): void {

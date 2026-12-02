@@ -1,78 +1,98 @@
-<div class="min-h-screen bg-gray-900 text-white">
-  <nav class="bg-gray-800 shadow-lg">
-    <div class="max-w-7xl mx-auto px-4">
-      <div class="flex justify-between h-16">
-        <div class="flex items-center space-x-8">
-          <a routerLink="/" class="flex items-center gap-2">
-            <img
-              src="../../../assets/Logo2.jpeg"
-              alt="Jornixs logo"
-              class="h-10 w-auto object-contain"
-              onerror="this.style.display='none'">
-            <span class="font-bold text-xl text-white">Jornixs</span>
-          </a>
-          <div class="hidden md:flex items-center space-x-4">
-            <ng-container *ngIf="userRole() === 'ROLE_ADMINISTRADOR'">
-              <a routerLink="/admin/dashboard" routerLinkActive="active-link" class="nav-link">Dashboard</a>
-              <a routerLink="/admin/workers" routerLinkActive="active-link" class="nav-link">Workers</a>
-              <a routerLink="/admin/locations" routerLinkActive="active-link" class="nav-link">Workspaces</a>
-              <a routerLink="/admin/reports/payroll" routerLinkActive="active-link" class="nav-link">Reports</a>
-              <a routerLink="/admin/approvals" routerLinkActive="active-link" class="nav-link">Approvals</a>
-              <a routerLink="/timesheet-history" routerLinkActive="active-link" class="nav-link">Timesheets</a>
-            </ng-container>
+<div class="relative min-h-dvh bg-ink-950 text-mist-200">
+  <a href="#app-main" class="app-skip" (click)="skipToContent($event, main)">Skip to content</a>
+  <div class="app-backdrop" aria-hidden="true"></div>
 
-            <ng-container *ngIf="userRole() === 'ROLE_TRABAJADOR'">
-              <a routerLink="/worker/dashboard" routerLinkActive="active-link" class="nav-link">My Panel</a>
-              <a routerLink="/timesheet-history" routerLinkActive="active-link" class="nav-link">Timesheets</a>
-            </ng-container>
-          </div>
-        </div>
+  <header class="sticky top-0 z-40 border-b border-white/[0.08] bg-ink-950/80 backdrop-blur-md">
+    <div class="mx-auto flex h-16 max-w-7xl items-stretch gap-5 px-4 sm:px-6 lg:px-8">
+      <a routerLink="/" class="ui-focus flex items-center gap-3 self-center rounded-lg" aria-label="Jornixs home">
+        <span class="block h-9 w-9 overflow-hidden rounded-[10px] ring-1 ring-white/15">
+          <img src="assets/Logo2.jpeg" alt="" width="36" height="36" class="h-full w-full scale-[1.32] object-cover">
+        </span>
+        <span class="text-lg font-semibold tracking-tight text-white lg:hidden xl:inline">Jornixs</span>
+      </a>
 
-        <div class="hidden md:flex items-center space-x-4">
-          <a *ngIf="userRole() === 'ROLE_ADMINISTRADOR'" routerLink="/admin/company" routerLinkActive="active-link" class="nav-link">Company</a>
-          <a *ngIf="userRole() === 'ROLE_TRABAJADOR'" routerLink="/profile" routerLinkActive="active-link" class="nav-link">My Profile</a>
-          <button (click)="logout()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-md">
-            Log out
-          </button>
-        </div>
-
-        <button
-          type="button"
-          class="md:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-200 hover:text-white hover:bg-gray-700"
-          (click)="toggleMobileMenu()"
-          [attr.aria-expanded]="mobileMenuOpen()"
-          aria-label="Toggle menu">
-          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path *ngIf="!mobileMenuOpen()" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-            <path *ngIf="mobileMenuOpen()" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
-        </button>
-      </div>
-
-      <div *ngIf="mobileMenuOpen()" class="md:hidden pb-4 space-y-2">
+      <nav class="hidden items-stretch gap-1 lg:flex" aria-label="Main">
         <ng-container *ngIf="userRole() === 'ROLE_ADMINISTRADOR'">
-          <a (click)="closeMobileMenu()" routerLink="/admin/dashboard" routerLinkActive="active-link" class="block nav-link">Dashboard</a>
-          <a (click)="closeMobileMenu()" routerLink="/admin/workers" routerLinkActive="active-link" class="block nav-link">Workers</a>
-          <a (click)="closeMobileMenu()" routerLink="/admin/locations" routerLinkActive="active-link" class="block nav-link">Workspaces</a>
-          <a (click)="closeMobileMenu()" routerLink="/admin/reports/payroll" routerLinkActive="active-link" class="block nav-link">Reports</a>
-          <a (click)="closeMobileMenu()" routerLink="/admin/approvals" routerLinkActive="active-link" class="block nav-link">Approvals</a>
-          <a (click)="closeMobileMenu()" routerLink="/timesheet-history" routerLinkActive="active-link" class="block nav-link">Timesheets</a>
+          <a routerLink="/admin/dashboard" routerLinkActive="is-active" class="app-nav-link">Dashboard</a>
+          <a routerLink="/admin/workers" routerLinkActive="is-active" class="app-nav-link">Workers</a>
+          <a routerLink="/admin/locations" routerLinkActive="is-active" class="app-nav-link">Workspaces</a>
+          <a routerLink="/admin/reports/payroll" routerLinkActive="is-active" class="app-nav-link">Reports</a>
+          <a routerLink="/admin/approvals" routerLinkActive="is-active" class="app-nav-link">Approvals</a>
+          <a routerLink="/timesheet-history" routerLinkActive="is-active" class="app-nav-link">Timesheets</a>
+          <a routerLink="/admin/payroll" routerLinkActive="is-active" class="app-nav-link">W-2 Payroll</a>
         </ng-container>
 
         <ng-container *ngIf="userRole() === 'ROLE_TRABAJADOR'">
-          <a (click)="closeMobileMenu()" routerLink="/worker/dashboard" routerLinkActive="active-link" class="block nav-link">My Panel</a>
-          <a (click)="closeMobileMenu()" routerLink="/timesheet-history" routerLinkActive="active-link" class="block nav-link">Timesheets</a>
+          <a routerLink="/worker/dashboard" routerLinkActive="is-active" class="app-nav-link">My Panel</a>
+          <a routerLink="/timesheet-history" routerLinkActive="is-active" class="app-nav-link">Timesheets</a>
+          <a *ngIf="isW2Employee()" routerLink="/worker/paystubs" routerLinkActive="is-active" class="app-nav-link">Pay Stubs</a>
+        </ng-container>
+      </nav>
+
+      <div class="ml-auto hidden items-stretch gap-3 lg:flex">
+        <a *ngIf="userRole() === 'ROLE_ADMINISTRADOR'" routerLink="/admin/company" routerLinkActive="is-active" class="app-nav-link gap-2">
+          <svg class="h-[1.125rem] w-[1.125rem]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
+          </svg>
+          Company
+        </a>
+        <a *ngIf="userRole() === 'ROLE_TRABAJADOR'" routerLink="/profile" routerLinkActive="is-active" class="app-nav-link gap-2">
+          <svg class="h-[1.125rem] w-[1.125rem]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+          </svg>
+          My Profile
+        </a>
+        <button type="button" (click)="logout()" class="ui-btn ui-btn-secondary ui-btn-sm self-center" aria-label="Log out">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+          </svg>
+          <span class="hidden xl:inline">Log out</span>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="ui-focus ml-auto inline-flex h-11 w-11 items-center justify-center self-center rounded-lg text-mist-100 transition-colors hover:bg-white/10 lg:hidden"
+        (click)="toggleMobileMenu()"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        aria-controls="app-mobile-nav"
+        aria-label="Menu">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5" aria-hidden="true">
+          <path *ngIf="!mobileMenuOpen()" stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path>
+          <path *ngIf="mobileMenuOpen()" stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div *ngIf="mobileMenuOpen()" id="app-mobile-nav" class="animate-slide-down border-t border-white/[0.08] px-4 pb-5 pt-3 sm:px-6 lg:hidden">
+      <nav class="space-y-1" aria-label="Main">
+        <ng-container *ngIf="userRole() === 'ROLE_ADMINISTRADOR'">
+          <a (click)="closeMobileMenu()" routerLink="/admin/dashboard" routerLinkActive="is-active" class="app-nav-item">Dashboard</a>
+          <a (click)="closeMobileMenu()" routerLink="/admin/workers" routerLinkActive="is-active" class="app-nav-item">Workers</a>
+          <a (click)="closeMobileMenu()" routerLink="/admin/locations" routerLinkActive="is-active" class="app-nav-item">Workspaces</a>
+          <a (click)="closeMobileMenu()" routerLink="/admin/reports/payroll" routerLinkActive="is-active" class="app-nav-item">Reports</a>
+          <a (click)="closeMobileMenu()" routerLink="/admin/approvals" routerLinkActive="is-active" class="app-nav-item">Approvals</a>
+          <a (click)="closeMobileMenu()" routerLink="/timesheet-history" routerLinkActive="is-active" class="app-nav-item">Timesheets</a>
+          <a (click)="closeMobileMenu()" routerLink="/admin/payroll" routerLinkActive="is-active" class="app-nav-item">W-2 Payroll</a>
         </ng-container>
 
-        <div class="border-t border-gray-700 pt-2 space-y-2">
-          <a *ngIf="userRole() === 'ROLE_ADMINISTRADOR'" (click)="closeMobileMenu()" routerLink="/admin/company" routerLinkActive="active-link" class="block nav-link">Company</a>
-          <a *ngIf="userRole() === 'ROLE_TRABAJADOR'" (click)="closeMobileMenu()" routerLink="/profile" routerLinkActive="active-link" class="block nav-link">My Profile</a>
-          <button (click)="logout()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-md">
-            Log out
-          </button>
-        </div>
+        <ng-container *ngIf="userRole() === 'ROLE_TRABAJADOR'">
+          <a (click)="closeMobileMenu()" routerLink="/worker/dashboard" routerLinkActive="is-active" class="app-nav-item">My Panel</a>
+          <a (click)="closeMobileMenu()" routerLink="/timesheet-history" routerLinkActive="is-active" class="app-nav-item">Timesheets</a>
+          <a *ngIf="isW2Employee()" (click)="closeMobileMenu()" routerLink="/worker/paystubs" routerLinkActive="is-active" class="app-nav-item">Pay Stubs</a>
+        </ng-container>
+      </nav>
+
+      <div class="mt-3 space-y-1 border-t border-white/[0.08] pt-3">
+        <a *ngIf="userRole() === 'ROLE_ADMINISTRADOR'" (click)="closeMobileMenu()" routerLink="/admin/company" routerLinkActive="is-active" class="app-nav-item">Company</a>
+        <a *ngIf="userRole() === 'ROLE_TRABAJADOR'" (click)="closeMobileMenu()" routerLink="/profile" routerLinkActive="is-active" class="app-nav-item">My Profile</a>
+        <button type="button" (click)="logout()" class="ui-btn ui-btn-secondary mt-2 w-full">Log out</button>
       </div>
     </div>
-  </nav>
-  <router-outlet></router-outlet>
+  </header>
+
+  <!-- No z-index here: dialogs opened by a page must be able to cover the header -->
+  <main #main id="app-main" tabindex="-1" class="app-main relative mx-auto max-w-7xl px-4 py-8 outline-none sm:px-6 lg:px-8 lg:py-10">
+    <router-outlet></router-outlet>
+  </main>
 </div>

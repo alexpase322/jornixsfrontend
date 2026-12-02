@@ -5,6 +5,8 @@ export interface DashboardStats {
   estimatedWeeklyPayroll: number;
 }
 
+import { WorkerType } from './payroll.models';
+
 export interface Worker {
   id: number;
   fullName: string;
@@ -13,23 +15,31 @@ export interface Worker {
   active: boolean;
   workLocationId: number | null;
   workLocationName: string;
+  workerType: WorkerType;
+  // W-2 employees only: whether a Form W-4 is on file
+  hasW4: boolean;
 }
 
 // Interfaz para la petición de actualización
 export interface UpdateWorkerRequest {
   fullName: string;
   hourlyRate: number;
-  isActive: boolean;
+  active: boolean;
+  workLocationId?: number | null;
+  workerType?: WorkerType;
 }
 
 export interface InviteRequest {
   email: string;
   hourlyRate: number;
+  workLocationId?: number | null;
+  workerType?: WorkerType;
 }
 
 export interface ConsolidatedPayrollEntry {
   workerId: number;
   workerName: string;
+  workerType: WorkerType;
   totalRegularHours: number;
   totalOvertimeHours: number;
   totalHours: number;

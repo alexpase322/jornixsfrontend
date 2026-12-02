@@ -1,104 +1,109 @@
-<div *ngIf="report() as r; else loading" class="bg-gray-800 p-6 rounded-lg shadow-lg text-white space-y-6">
-
-  <div class="flex justify-between items-center">
+<div *ngIf="report() as r; else loading">
+  <header class="ui-page-header">
     <div>
-      <h2 class="text-2xl font-bold">Detailed Report: {{ r.workerName }}</h2>
-      <p class="text-gray-400">Showing report from {{ formatLongDate(r.startDate) }} up to {{ formatLongDate(r.endDate) }}</p>
+      <p class="ui-eyebrow">Detailed report</p>
+      <h1 class="ui-title">{{ r.workerName }}</h1>
+      <p class="ui-subtitle">From {{ formatLongDate(r.startDate) }} to {{ formatLongDate(r.endDate) }}.</p>
     </div>
-    <button (click)="goBack()" class="bg-gray-600 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded">
-      &larr; Return
+    <button type="button" (click)="goBack()" class="ui-btn ui-btn-secondary">
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
+      Return
     </button>
+  </header>
+
+  <div class="ui-card space-y-5 p-5 text-white sm:p-6">
+
+  <div *ngIf="r.weeklySummaries.length === 0" class="ui-empty">
+    <p class="mb-1 text-base font-medium text-mist-200">No time records found for this period.</p>
+    <p>The worker has not clocked in during the selected dates, or no work week exists yet.</p>
   </div>
 
-  <div *ngIf="r.weeklySummaries.length === 0" class="text-center py-12 text-gray-400">
-    <p class="text-lg mb-2">No time records found for this period.</p>
-    <p class="text-sm">The worker has not clocked in during the selected dates, or no work week exists yet.</p>
-  </div>
-
-  <div *ngFor="let weeklySummary of r.weeklySummaries" class="bg-gray-700/50 p-4 rounded-lg">
-    <h4 class="text-lg font-bold mb-2 text-blue-300">
+  <div *ngFor="let weeklySummary of r.weeklySummaries" class="ui-inset p-4">
+    <h4 class="mb-2 text-sm font-semibold text-white">
       Week: {{ formatWeekDate(weeklySummary.workWeek.startDate) }} - {{ formatLongDate(weeklySummary.workWeek.endDate) }}
     </h4>
 
     <div class="overflow-x-auto">
-        <table class="min-w-full text-sm mb-2">
+        <table class="ui-table ui-table-sm">
             <thead>
-              <tr class="border-b border-gray-600">
-                <th class="py-2 px-3 text-center text-gray-400 font-semibold">Date</th>
-                <th class="py-2 px-3 text-center text-gray-400 font-semibold">Workplace</th>
-                <th class="py-2 px-3 text-center text-gray-400 font-semibold">Clock In</th>
-                <th class="py-2 px-3 text-center text-gray-400 font-semibold">Lunch Start</th>
-                <th class="py-2 px-3 text-center text-gray-400 font-semibold">Lunch End</th>
-                <th class="py-2 px-3 text-center text-gray-400 font-semibold">Clock Out</th>
-                <th class="py-2 px-3 text-center text-gray-400 font-semibold">Hours Worked</th>
-                <th class="py-2 px-3 text-center text-gray-400 font-semibold">Rate</th>
-                <th class="py-2 px-3 text-center text-gray-400 font-semibold">Daily Total</th>
+              <tr>
+                <th class="text-center">Date</th>
+                <th class="text-center">Workplace</th>
+                <th class="text-center">Clock In</th>
+                <th class="text-center">Lunch Start</th>
+                <th class="text-center">Lunch End</th>
+                <th class="text-center">Clock Out</th>
+                <th class="text-center">Hours Worked</th>
+                <th class="text-center">Rate</th>
+                <th class="text-center">Daily Total</th>
               </tr>
             </thead>
             <tbody>
               <ng-container *ngIf="r.dailySummariesByWeek && r.dailySummariesByWeek[weeklySummary.workWeek.id] as dailySummaries; else noLogs">
-                <tr *ngFor="let daily of dailySummaries" class="border-b border-gray-500/50">
-                  <td class="py-2 px-3 text-center">{{ formatDailyDate(daily.date) }}</td>
-                  <td class="py-2 px-3 text-center">{{ daily.workLocationName }}</td>
-                  <td class="py-2 px-3 text-center font-mono">
-                    <button (click)="openCorrectionModal(daily, 'INGRESO', weeklySummary.workWeek.id)" class="w-full text-center hover:bg-gray-600 p-1 rounded">
+                <tr *ngFor="let daily of dailySummaries">
+                  <td class="text-center">{{ formatDailyDate(daily.date) }}</td>
+                  <td class="text-center">{{ daily.workLocationName }}</td>
+                  <td class="text-center font-mono">
+                    <button (click)="openCorrectionModal(daily, 'INGRESO', weeklySummary.workWeek.id)" class="ui-cell-btn">
                       {{ formatEventTime(daily.clockInTime, daily.date) }}
                     </button>
                   </td>
-                  <td class="py-2 px-3 text-center font-mono">
-                    <button (click)="openCorrectionModal(daily, 'INICIO_ALMUERZO', weeklySummary.workWeek.id)" class="w-full text-center hover:bg-gray-600 p-1 rounded">
+                  <td class="text-center font-mono">
+                    <button (click)="openCorrectionModal(daily, 'INICIO_ALMUERZO', weeklySummary.workWeek.id)" class="ui-cell-btn">
                       {{ formatEventTime(daily.startLunchTime, daily.date) }}
                     </button>
                   </td>
-                  <td class="py-2 px-3 text-center font-mono">
-                    <button (click)="openCorrectionModal(daily, 'FINAL_ALMUERZO', weeklySummary.workWeek.id)" class="w-full text-center hover:bg-gray-600 p-1 rounded">
+                  <td class="text-center font-mono">
+                    <button (click)="openCorrectionModal(daily, 'FINAL_ALMUERZO', weeklySummary.workWeek.id)" class="ui-cell-btn">
                       {{ formatEventTime(daily.endLunchTime, daily.date) }}
                     </button>
                   </td>
-                  <td class="py-2 px-3 text-center font-mono">
-                    <button (click)="openCorrectionModal(daily, 'SALIDA', weeklySummary.workWeek.id)" class="w-full text-center hover:bg-gray-600 p-1 rounded">
+                  <td class="text-center font-mono">
+                    <button (click)="openCorrectionModal(daily, 'SALIDA', weeklySummary.workWeek.id)" class="ui-cell-btn">
                       {{ formatEventTime(daily.clockOutTime, daily.date) }}
                     </button>
                   </td>
-                  <td class="py-2 px-3 text-center font-mono">{{ daily.totalHours.toFixed(2) }}</td>
-                  <td class="py-2 px-3 text-center font-mono">{{ daily.dailyRate | currency }}</td>
-                  <td class="py-2 px-3 text-center font-mono font-bold">{{ daily.totalPay | currency }}</td>
+                  <td class="text-center font-mono">{{ daily.totalHours.toFixed(2) }}</td>
+                  <td class="text-center font-mono">{{ daily.dailyRate | currency }}</td>
+                  <td class="text-center font-mono font-medium">{{ daily.totalPay | currency }}</td>
                 </tr>
               </ng-container>
 
               <ng-template #noLogs>
                 <tr>
-                  <td colspan="9" class="text-center py-4 text-gray-500">There are no detailed time records for this week.</td>
+                  <td colspan="9" class="py-6 text-center text-mist-400">There are no detailed time records for this week.</td>
                 </tr>
               </ng-template>
             </tbody>
         </table>
     </div>
     
-    <button (click)="openAddModal(weeklySummary.workWeek.startDate)" class="text-green-400 hover:underline text-xs mt-3">+ Add manual record</button>
+    <button (click)="openAddModal(weeklySummary.workWeek.startDate)" class="ui-btn ui-btn-ghost ui-btn-sm mt-3">+ Add manual record</button>
 
-    <div class="grid grid-cols-4 gap-2 text-center bg-gray-900/50 p-2 rounded-md font-bold mt-4">
-      <div><span class="font-normal text-gray-400">Regular Hrs: </span>{{ weeklySummary.regularHours.toFixed(2) }}</div>
-      <div><span class="font-normal text-gray-400">Overtime Hrs: </span>{{ weeklySummary.overtimeHours.toFixed(2) }}</div>
-      <div><span class="font-normal text-gray-400">Total Hrs: </span>{{ weeklySummary.totalHours.toFixed(2) }}</div>
-      <div class="text-green-400"><span class="font-normal text-gray-300">Weekly Pay: </span>{{ weeklySummary.totalPay | currency }}</div>
-    </div>
+    <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg bg-ink-950/50 px-4 py-3 text-sm sm:grid-cols-4">
+        <div><dt class="text-xs text-mist-400">Regular hours</dt><dd class="mt-0.5 font-mono font-medium text-white">{{ weeklySummary.regularHours.toFixed(2) }}</dd></div>
+        <div><dt class="text-xs text-mist-400">Overtime hours</dt><dd class="mt-0.5 font-mono font-medium text-white">{{ weeklySummary.overtimeHours.toFixed(2) }}</dd></div>
+        <div><dt class="text-xs text-mist-400">Total hours</dt><dd class="mt-0.5 font-mono font-medium text-white">{{ weeklySummary.totalHours.toFixed(2) }}</dd></div>
+        <div><dt class="text-xs text-mist-400">Weekly pay</dt><dd class="mt-0.5 font-mono font-medium text-emerald-300">{{ weeklySummary.totalPay | currency }}</dd></div>
+      </dl>
   </div>
 
-  <div class="mt-6 pt-4 border-t-2 border-gray-500 text-right">
-      <h4 class="text-2xl font-bold">Total for the Period: <span class="text-green-300">{{ r.grandTotalPay | currency }}</span></h4>
-      <p class="text-gray-400">
+  <div class="mt-6 border-t border-white/10 pt-5 text-right">
+        <p class="text-sm text-mist-400">Total for the period</p>
+        <p class="mt-1 font-mono text-3xl font-medium tracking-tight text-emerald-300">{{ r.grandTotalPay | currency }}</p>
+        <p class="mt-1 text-sm text-mist-400">
           Total Hours: {{ r.grandTotalHours.toFixed(2) }}
           (Regular: {{ r.grandTotalRegularHours.toFixed(2) }} + Overtime: {{ r.grandTotalOvertimeHours.toFixed(2) }})
       </p>
   </div>
+  </div>
 </div>
 
 <ng-template #loading>
-  <div class="bg-gray-800 p-6 rounded-lg shadow-lg text-white">
-    <div *ngIf="isLoading()" class="text-center text-gray-400 py-8">Loading report...</div>
-    <div *ngIf="!isLoading() && loadError()" class="text-center text-red-400 py-8">{{ loadError() }}</div>
-    <div *ngIf="!isLoading() && !loadError() && !report()" class="text-center text-gray-400 py-8">
+  <div class="ui-card p-6">
+    <div *ngIf="isLoading()" class="ui-empty flex items-center justify-center gap-3"><span class="ui-spinner" aria-hidden="true"></span> Loading report...</div>
+    <div *ngIf="!isLoading() && loadError()" class="ui-alert ui-alert-error" role="alert">{{ loadError() }}</div>
+    <div *ngIf="!isLoading() && !loadError() && !report()" class="ui-empty">
       No report data available. Make sure the URL includes <code>?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD</code>.
     </div>
   </div>

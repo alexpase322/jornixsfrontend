@@ -1,36 +1,30 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from './auth/login/login';
 import { MainLayoutComponent } from './layout/main-layout/main-layout';
 import { DashboardComponent } from './features/worker/dashboard/dashboard';
 import { authGuard, roleGuard } from './core/guards/auth-guard';
-import { AdminDashboardComponent } from './features/admin/dashboard/dashboard';
 import { WorkerListComponent } from './features/admin/worker-list/worker-list';
 import { WorkerEditComponent } from './features/admin/worker-edit/worker-edit';
 import { PayrollReportComponent } from './features/admin/payroll-report/payroll-report';
 import { WorkerInviteComponent } from './features/admin/worker-invite/worker-invite';
-import { CompleteRegistrationComponent } from './auth/complete-registration/complete-registration';
-import { RegisterCompanyComponent } from './auth/register-company/register-company';
 import { LocationListComponent } from './features/admin/location-list/location-list';
 import { LocationForm } from './features/admin/location-form/location-form';
 import { ProfileComponent } from './features/profile/profile';
-import { ForgotPasswordComponent } from './auth/forgot-password/forgot-password';
-import { ResetPasswordComponent } from './auth/reset-password/reset-password';
 import { TimesheetApprovalComponent } from './features/admin/timesheet-approval/timesheet-approval';
 import { DetailedReportComponent } from './features/admin/detailed-report/detailed-report';
 import { TimesheetHistoryComponent } from './features/timesheet-history/timesheet-history';
 import { LandingComponent } from './landing/landing';
-import { PaymentSuccess } from './features/payment/payment-success/payment-success';
 import { CompanyInfoComponent } from './features/admin/company-info/company-info';
 
 export const routes: Routes = [
-  // Public routes (titles indexed by search engines / shown in browser tab)
+  // Public routes (titles indexed by search engines / shown in browser tab).
+  // Everything except the landing page is loaded on demand to keep the first download small.
   { path: '', component: LandingComponent, title: 'Jornixs — Workforce Time Tracking & Payroll Software' },
-  { path: 'login', component: LoginComponent, title: 'Log in — Jornixs' },
-  { path: 'complete-registration', component: CompleteRegistrationComponent, title: 'Complete your Registration — Jornixs' },
-  { path: 'register-company', component: RegisterCompanyComponent, title: 'Register your Company — Jornixs' },
-  { path: 'forgot-password', component: ForgotPasswordComponent, title: 'Forgot Password — Jornixs' },
-  { path: 'reset-password', component: ResetPasswordComponent, title: 'Reset Password — Jornixs' },
-  { path: 'payment/success', component: PaymentSuccess, title: 'Payment Successful — Jornixs' },
+  { path: 'login', loadComponent: () => import('./auth/login/login').then(m => m.LoginComponent), title: 'Log in — Jornixs' },
+  { path: 'complete-registration', loadComponent: () => import('./auth/complete-registration/complete-registration').then(m => m.CompleteRegistrationComponent), title: 'Complete your Registration — Jornixs' },
+  { path: 'register-company', loadComponent: () => import('./auth/register-company/register-company').then(m => m.RegisterCompanyComponent), title: 'Register your Company — Jornixs' },
+  { path: 'forgot-password', loadComponent: () => import('./auth/forgot-password/forgot-password').then(m => m.ForgotPasswordComponent), title: 'Forgot Password — Jornixs' },
+  { path: 'reset-password', loadComponent: () => import('./auth/reset-password/reset-password').then(m => m.ResetPasswordComponent), title: 'Reset Password — Jornixs' },
+  { path: 'payment/success', loadComponent: () => import('./features/payment/payment-success/payment-success').then(m => m.PaymentSuccess), title: 'Payment Successful — Jornixs' },
 
   // Worker routes
   {
@@ -40,7 +34,9 @@ export const routes: Routes = [
     children: [
       { path: 'dashboard', component: DashboardComponent, title: 'My Dashboard — Jornixs' },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'reports/detailed', component: DetailedReportComponent, title: 'My Detailed Report — Jornixs', data: { breadcrumb: 'My Detailed Report' } }
+      { path: 'reports/detailed', component: DetailedReportComponent, title: 'My Detailed Report — Jornixs', data: { breadcrumb: 'My Detailed Report' } },
+      { path: 'paystubs', loadComponent: () => import('./features/worker/paystubs/paystubs').then(m => m.WorkerPayStubsComponent), title: 'My Pay Stubs — Jornixs', data: { breadcrumb: 'My Pay Stubs' } },
+      { path: 'w4', loadComponent: () => import('./features/worker/my-w4/my-w4').then(m => m.MyW4Component), title: 'My Form W-4 — Jornixs', data: { breadcrumb: 'My Form W-4' } }
     ]
   },
   {
@@ -59,7 +55,7 @@ export const routes: Routes = [
     component: MainLayoutComponent,
     canActivate: [authGuard, roleGuard('ROLE_ADMINISTRADOR')],
     children: [
-      { path: 'dashboard', component: AdminDashboardComponent, title: 'Admin Dashboard — Jornixs', data: { breadcrumb: 'Dashboard' } },
+      { path: 'dashboard', loadComponent: () => import('./features/admin/dashboard/dashboard').then(m => m.AdminDashboardComponent), title: 'Admin Dashboard — Jornixs', data: { breadcrumb: 'Dashboard' } },
       { path: 'workers', component: WorkerListComponent, title: 'Workers — Jornixs', data: { breadcrumb: 'Workers' } },
       { path: 'workers/:id/edit', component: WorkerEditComponent, title: 'Edit Worker — Jornixs', data: { breadcrumb: 'Edit Worker' } },
       { path: 'reports/payroll', component: PayrollReportComponent, title: 'Payroll Reports — Jornixs', data: { breadcrumb: 'Payroll Report' } },
@@ -70,6 +66,11 @@ export const routes: Routes = [
       { path: 'approvals', component: TimesheetApprovalComponent, title: 'Timesheet Approvals — Jornixs', data: { breadcrumb: 'Approvals' } },
       { path: 'reports/detailed/:workerId', component: DetailedReportComponent, title: 'Detailed Report — Jornixs', data: { breadcrumb: 'Detailed Report' } },
       { path: 'company', component: CompanyInfoComponent, title: 'Company Settings — Jornixs', data: { breadcrumb: 'Company' } },
+      { path: 'workers/:id/w4', loadComponent: () => import('./features/admin/worker-w4/worker-w4').then(m => m.WorkerW4Component), title: 'Form W-4 — Jornixs', data: { breadcrumb: 'Form W-4' } },
+      { path: 'payroll', loadComponent: () => import('./features/admin/payroll/payroll-run').then(m => m.PayrollRunComponent), title: 'Run W-2 Payroll — Jornixs', data: { breadcrumb: 'W-2 Payroll' } },
+      { path: 'payroll/history', loadComponent: () => import('./features/admin/payroll/payroll-history').then(m => m.PayrollHistoryComponent), title: 'Payroll History — Jornixs', data: { breadcrumb: 'Payroll History' } },
+      { path: 'payroll/forms', loadComponent: () => import('./features/admin/payroll/payroll-forms').then(m => m.PayrollFormsComponent), title: 'Tax Forms — Jornixs', data: { breadcrumb: 'Tax Forms' } },
+      { path: 'payroll/settings', loadComponent: () => import('./features/admin/payroll/payroll-settings').then(m => m.PayrollSettingsComponent), title: 'Payroll Settings — Jornixs', data: { breadcrumb: 'Payroll Settings' } },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },

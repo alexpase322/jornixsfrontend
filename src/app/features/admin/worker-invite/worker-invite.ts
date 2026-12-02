@@ -2,7 +2,7 @@ import { Component, OnInit, signal } from '@angular/core'; // <-- Añadir OnInit
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../../core/services/auth'; 
+import { AuthService } from '../../../core/services/auth';
 import { WorkLocationService } from '../../../core/services/work-location';
 import { WorkLocation } from '../../../core/models/work-location.models';
 
@@ -26,6 +26,7 @@ export class WorkerInviteComponent implements OnInit{
   ) {
     this.inviteForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
+      workerType: ['CONTRACTOR_1099', Validators.required],
       hourlyRate: ['', [Validators.required, Validators.min(0.01)]],
       workLocationId: [null]
     });

@@ -1,0 +1,102 @@
+<div class="space-y-6">
+  <app-payroll-tabs></app-payroll-tabs>
+
+  <p *ngIf="isLoading()" class="ui-card ui-empty">Loading payrolls...</p>
+
+  <div *ngIf="!isLoading() && runs().length === 0" class="ui-card ui-empty">
+    <p>No payroll has been finalized yet.</p>
+    <a routerLink="/admin/payroll" class="ui-btn ui-btn-primary mt-4">
+      Run your first payroll
+    </a>
+  </div>
+
+  <div *ngIf="runs().length > 0" class="ui-card overflow-x-auto">
+    <table class="ui-table text-sm">
+      <thead>
+        <tr>
+          <th>Pay date</th>
+          <th>Pay period</th>
+          <th class="text-right">Employees</th>
+          <th class="text-right">Gross</th>
+          <th class="text-right">Net pay</th>
+          <th class="text-right">Employer taxes</th>
+          <th class="text-right">IRS deposit</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let run of runs()">
+          <tr>
+            <td class="font-semibold">{{ run.payDate | date:'MM/dd/yyyy' }}</td>
+            <td class="text-gray-300">{{ run.periodStart | date:'MM/dd/yyyy' }} – {{ run.periodEnd | date:'MM/dd/yyyy' }}</td>
+            <td class="text-right font-mono">{{ run.employeeCount }}</td>
+            <td class="text-right font-mono">{{ run.totalGross | currency }}</td>
+            <td class="text-right font-mono text-emerald-300">{{ run.totalNet | currency }}</td>
+            <td class="text-right font-mono">{{ run.totalEmployerTaxes | currency }}</td>
+            <td class="text-right font-mono">{{ run.totalFederalDeposit | currency }}</td>
+            <td class="text-right whitespace-nowrap space-x-2">
+              <button type="button" (click)="toggleRun(run)" class="ui-btn ui-btn-secondary ui-btn-sm"
+                      [attr.aria-expanded]="openRun()?.id === run.id">
+                {{ openRun()?.id === run.id ? 'Hide' : 'Pay stubs' }}
+              </button>
+              <button type="button" (click)="downloadAllStubs(run)" class="ui-btn ui-btn-secondary ui-btn-sm">
+                PDF
+              </button>
+              <button *ngIf="run.deletable" type="button" (click)="runToDelete.set(run)" class="ui-btn ui-btn-danger ui-btn-sm">
+                Delete
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="openRun()?.id === run.id && openRun() as detail" class="bg-white/[0.03]">
+            <td colspan="8" class="p-3">
+              <table class="ui-table ui-table-sm">
+                <thead>
+                  <tr class="text-gray-400">
+                    <th>Employee</th>
+                    <th class="text-right">Hours (reg + OT)</th>
+                    <th class="text-right">Gross</th>
+                    <th class="text-right">Taxes withheld</th>
+                    <th class="text-right">Other ded.</th>
+                    <th class="text-right">Net pay</th>
+                    <th class="text-right">Pay stub</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let stub of detail.stubs">
+                    <td>{{ stub.employeeName }}</td>
+                    <td class="text-right font-mono">{{ stub.regularHours | number:'1.2-2' }} + {{ stub.overtimeHours | number:'1.2-2' }}</td>
+                    <td class="text-right font-mono">{{ stub.grossPay | currency }}</td>
+                    <td class="text-right font-mono">{{ stub.totalEmployeeTaxes | currency }}</td>
+                    <td class="text-right font-mono">{{ stub.otherDeductions | currency }}</td>
+                    <td class="text-right font-mono font-medium text-emerald-300">{{ stub.netPay | currency }}</td>
+                    <td class="text-right">
+                      <button type="button" (click)="downloadStub(stub)" class="text-accent-300 hover:underline">Download</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+
+  <app-modal *ngIf="runToDelete() as run" title="Delete this payroll?" (close)="runToDelete.set(null)">
+    <div class="text-gray-300 space-y-4">
+      <p>
+        The payroll paid on <strong>{{ run.payDate | date:'MM/dd/yyyy' }}</strong> and its {{ run.employeeCount }} pay stub(s) will be removed,
+        and its amounts will no longer count toward Form 941, Form 940 or the W-2s.
+      </p>
+      <p class="text-sm text-gray-400">Delete it only to correct a mistake before you pay. You can run the same period again afterwards.</p>
+      <div class="flex justify-end gap-3 pt-4">
+        <button type="button" (click)="runToDelete.set(null)" class="ui-btn ui-btn-secondary">
+          Keep It
+        </button>
+        <button type="button" (click)="confirmDelete()" [disabled]="isDeleting()" class="ui-btn ui-btn-danger">
+          {{ isDeleting() ? 'Deleting...' : 'Delete Payroll' }}
+        </button>
+      </div>
+    </div>
+  </app-modal>
+</div>
