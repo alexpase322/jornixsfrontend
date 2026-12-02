@@ -1,0 +1,33 @@
+<div class="mx-auto max-w-3xl">
+  <header class="ui-page-header">
+    <div>
+      <p class="ui-eyebrow">Federal withholding</p>
+      <h1 class="ui-title">My Form W-4</h1>
+      <p class="ui-subtitle">
+        Tells your employer how much federal income tax to withhold from your pay. Update it when your situation changes (marriage, a child, a second job).
+      </p>
+      <p *ngIf="signedDate()" class="mt-2 text-sm text-mist-400">Last submitted on <span class="font-mono text-mist-200">{{ signedDate() | date:'MM/dd/yyyy' }}</span>.</p>
+    </div>
+    <button *ngIf="hasW4()" type="button" (click)="download()" class="ui-btn ui-btn-secondary">
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+      Download PDF
+    </button>
+  </header>
+
+  <form [formGroup]="w4Form" (ngSubmit)="save()" novalidate class="ui-card p-5 sm:p-6">
+    <app-w4-fields [group]="w4Form"></app-w4-fields>
+
+    <p *ngIf="w4Form.invalid && w4Form.touched" class="mt-5 text-sm text-red-300" role="alert">
+      Please review the fields marked in red and confirm the declaration in Step 5.
+    </p>
+
+    <div *ngIf="errorMessage()" class="ui-alert ui-alert-error mt-5" role="alert">
+      {{ errorMessage() }}
+    </div>
+
+    <button type="submit" [disabled]="isSaving()" class="ui-btn ui-btn-primary ui-btn-lg mt-7 w-full">
+      <span *ngIf="isSaving()" class="ui-spinner" aria-hidden="true"></span>
+      {{ isSaving() ? 'Saving...' : 'Submit Form W-4' }}
+    </button>
+  </form>
+</div>

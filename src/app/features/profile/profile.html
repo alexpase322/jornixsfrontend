@@ -1,74 +1,98 @@
-<div class="bg-gray-800 p-6 rounded-lg shadow-lg max-w-3xl mx-auto">
-  <h2 class="text-2xl font-bold mb-6 text-white">My profile</h2>
-  <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
-    <div class="space-y-4">
-      <h3 class="text-lg font-semibold text-gray-300 border-b border-gray-600 pb-2">Personal Information</h3>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
-        <div>
-          <label class="block text-gray-300 text-sm font-bold mb-2">Full Name</label>
-          <input formControlName="fullName" class="form-input">
-          <div *ngIf="profileForm.get('fullName')?.invalid && profileForm.get('fullName')?.touched" class="text-red-400 text-xs mt-1">
-            Full name is required.
-          </div>
-        </div>
-        <div>
-          <label class="block text-gray-300 text-sm font-bold mb-2">Email</label>
-          <input formControlName="email" class="form-input bg-gray-600 cursor-not-allowed">
-        </div>
-      </div>
+<div class="mx-auto max-w-3xl">
+  <header class="ui-page-header">
+    <div>
+      <p class="ui-eyebrow">Account</p>
+      <h1 class="ui-title">My profile</h1>
+      <p class="ui-subtitle">Your personal details, password and the tax information your employer needs.</p>
+    </div>
+  </header>
 
-      <h3 class="text-lg font-semibold text-gray-300 border-b border-gray-600 pb-2 pt-6">Safety</h3>
-      <div class="pt-4">
-        <label class="block text-gray-300 text-sm font-bold mb-2">New Password</label>
-        <input formControlName="newPassword" type="password" class="form-input" placeholder="Leave blank to keep current">
-        <div *ngIf="profileForm.get('newPassword')?.hasError('minlength')" class="text-red-400 text-xs mt-1">
-          The password must be at least 8 characters long.
+  <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="ui-card p-5 sm:p-6">
+    <div class="space-y-8">
+      <section>
+        <h2 class="ui-section-title">Personal information</h2>
+        <div class="grid grid-cols-1 gap-5 pt-5 md:grid-cols-2">
+          <div>
+            <label for="profile-name" class="ui-label">Full name</label>
+            <input id="profile-name" formControlName="fullName" class="form-input" autocomplete="name">
+            <div *ngIf="profileForm.get('fullName')?.invalid && profileForm.get('fullName')?.touched" class="ui-field-error">
+              Full name is required.
+            </div>
+          </div>
+          <div>
+            <label for="profile-email" class="ui-label">Email</label>
+            <input id="profile-email" formControlName="email" class="form-input cursor-not-allowed">
+          </div>
         </div>
-      </div>
+      </section>
 
-      <h3 class="text-lg font-semibold text-gray-300 border-b border-gray-600 pb-2 pt-6">Tax Information (W-9)</h3>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
-        <div>
-          <label class="block text-gray-300 text-sm font-bold mb-2">Address</label>
-          <input formControlName="streetAddress" class="form-input">
-          <div *ngIf="profileForm.get('streetAddress')?.invalid && profileForm.get('streetAddress')?.touched" class="text-red-400 text-xs mt-1">
-            Address is required.
+      <section>
+        <h2 class="ui-section-title">Security</h2>
+        <div class="pt-5 md:max-w-sm">
+          <label for="profile-password" class="ui-label">New password</label>
+          <input id="profile-password" formControlName="newPassword" type="password" class="form-input" placeholder="Leave blank to keep current" autocomplete="new-password">
+          <div *ngIf="profileForm.get('newPassword')?.hasError('minlength')" class="ui-field-error">
+            The password must be at least 8 characters long.
           </div>
         </div>
-        <div>
-          <label class="block text-gray-300 text-sm font-bold mb-2">City, State, Zip Code</label>
-          <input formControlName="cityStateZip" class="form-input" placeholder="Ej: Miami, FL 33101">
-          <div *ngIf="profileForm.get('cityStateZip')?.invalid && profileForm.get('cityStateZip')?.touched" class="text-red-400 text-xs mt-1">
-            <span *ngIf="profileForm.get('cityStateZip')?.hasError('required')">This field is required.</span>
-            <span *ngIf="profileForm.get('cityStateZip')?.hasError('pattern')">Invalid format. Example: Miami, FL 33101</span>
+      </section>
+
+      <section>
+        <h2 class="ui-section-title">
+          Tax information ({{ isW2Employee() ? 'W-4' : 'W-9' }})
+        </h2>
+        <p *ngIf="isW2Employee()" class="pt-4 text-sm leading-relaxed text-mist-400">
+          Your filing status, dependents and withholding choices are on your
+          <a routerLink="/worker/w4" class="ui-link">Form W-4</a>.
+          Your pay stubs are under <a routerLink="/worker/paystubs" class="ui-link">Pay Stubs</a>.
+        </p>
+        <div class="grid grid-cols-1 gap-5 pt-5 md:grid-cols-2">
+          <div>
+            <label for="profile-street" class="ui-label">Address</label>
+            <input id="profile-street" formControlName="streetAddress" class="form-input" autocomplete="street-address">
+            <div *ngIf="profileForm.get('streetAddress')?.invalid && profileForm.get('streetAddress')?.touched" class="ui-field-error">
+              Address is required.
+            </div>
+          </div>
+          <div>
+            <label for="profile-city" class="ui-label">City, state, ZIP code</label>
+            <input id="profile-city" formControlName="cityStateZip" class="form-input" placeholder="Miami, FL 33101">
+            <div *ngIf="profileForm.get('cityStateZip')?.invalid && profileForm.get('cityStateZip')?.touched" class="ui-field-error">
+              <span *ngIf="profileForm.get('cityStateZip')?.hasError('required')">This field is required.</span>
+              <span *ngIf="profileForm.get('cityStateZip')?.hasError('pattern')">Invalid format. Example: Miami, FL 33101</span>
+            </div>
+          </div>
+          <div>
+            <label for="profile-ssn" class="ui-label">Social Security (SSN)</label>
+            <input
+              id="profile-ssn"
+              formControlName="ssn"
+              class="form-input font-mono"
+              placeholder="123-45-6789"
+              maxlength="11"
+              inputmode="numeric"
+              autocomplete="off"
+              (input)="formatSsn($event)">
+            <div *ngIf="profileForm.get('ssn')?.invalid && profileForm.get('ssn')?.touched" class="ui-field-error">
+              <span *ngIf="profileForm.get('ssn')?.hasError('required')">This field is required.</span>
+              <span *ngIf="profileForm.get('ssn')?.hasError('pattern')">Invalid format. Must be ###-##-####.</span>
+            </div>
           </div>
         </div>
-        <div>
-          <label class="block text-gray-300 text-sm font-bold mb-2">Social Security (SSN)</label>
-          <input
-            formControlName="ssn"
-            class="form-input"
-            placeholder="123-45-6789"
-            maxlength="11"
-            inputmode="numeric"
-            (input)="formatSsn($event)">
-          <div *ngIf="profileForm.get('ssn')?.invalid && profileForm.get('ssn')?.touched" class="text-red-400 text-xs mt-1">
-            <span *ngIf="profileForm.get('ssn')?.hasError('required')">This field is required.</span>
-            <span *ngIf="profileForm.get('ssn')?.hasError('pattern')">Invalid format. Must be ###-##-####.</span>
-          </div>
-        </div>
-      </div>
+      </section>
     </div>
 
-    <button type="submit" [disabled]="profileForm.invalid" class="mt-8 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-md disabled:bg-gray-500 disabled:cursor-not-allowed">
-      Save Changes
-    </button>
-  </form>
+    <div *ngIf="successMessage()" class="ui-alert ui-alert-success mt-6" role="status">
+      {{ successMessage() }}
+    </div>
+    <div *ngIf="errorMessage()" class="ui-alert ui-alert-error mt-6" role="alert">
+      {{ errorMessage() }}
+    </div>
 
-  <div *ngIf="successMessage()" class="mt-4 text-center bg-green-800 text-green-200 p-3 rounded-md">
-    {{ successMessage() }}
-  </div>
-  <div *ngIf="errorMessage()" class="mt-4 text-center bg-red-800 text-red-200 p-3 rounded-md">
-    {{ errorMessage() }}
-  </div>
+    <div class="mt-7 flex justify-end border-t border-white/[0.08] pt-5">
+      <button type="submit" [disabled]="profileForm.invalid" class="ui-btn ui-btn-primary ui-btn-lg w-full sm:w-auto">
+        Save changes
+      </button>
+    </div>
+  </form>
 </div>

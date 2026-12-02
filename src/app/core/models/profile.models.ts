@@ -2,6 +2,7 @@
 export interface UserProfile {
   fullName: string;
   email: string;
+  workerType?: 'CONTRACTOR_1099' | 'EMPLOYEE_W2';
   streetAddress: string;
   cityStateZip: string;
   ssn: string;

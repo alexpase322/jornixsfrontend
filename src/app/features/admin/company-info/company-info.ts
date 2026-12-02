@@ -148,15 +148,15 @@ export class CompanyInfoComponent implements OnInit {
   getStatusBadgeClass(status: string | null): string {
     switch (status) {
       case 'ACTIVE':
-        return 'bg-green-100 text-green-800';
+        return 'ui-badge-success';
       case 'TRIALING':
-        return 'bg-blue-100 text-blue-800';
+        return 'ui-badge-info';
       case 'PAST_DUE':
-        return 'bg-yellow-100 text-yellow-800';
+        return 'ui-badge-warning';
       case 'CANCELED':
-        return 'bg-red-100 text-red-800';
+        return 'ui-badge-danger';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'ui-badge-neutral';
     }
   }
 }

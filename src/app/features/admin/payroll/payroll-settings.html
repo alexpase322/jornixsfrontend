@@ -1,0 +1,69 @@
+<div class="space-y-6">
+  <app-payroll-tabs></app-payroll-tabs>
+
+  <p *ngIf="isLoading()" class="ui-card ui-empty">Loading settings...</p>
+
+  <form *ngIf="!isLoading()" [formGroup]="settingsForm" (ngSubmit)="save()" class="ui-card max-w-3xl space-y-8 p-5 sm:p-6">
+    <section>
+      <h3 class="ui-section-title">Pay schedule</h3>
+      <div class="pt-4 max-w-md">
+        <label for="payFrequency" class="ui-label">How often do you pay W-2 employees?</label>
+        <select id="payFrequency" formControlName="payFrequency" class="form-input">
+          <option *ngFor="let f of frequencies" [value]="f">{{ frequencyLabels[f] }}</option>
+        </select>
+        <p class="ui-hint">Used to calculate the federal income tax withheld from each paycheck.</p>
+      </div>
+    </section>
+
+    <section>
+      <h3 class="ui-section-title">State unemployment tax (SUTA)</h3>
+      <p class="text-gray-400 text-sm pt-3">
+        Your state assigns your company an unemployment tax rate and a wage limit per employee. Both are on the rate notice the state sends you each year.
+        Jornixs uses them to calculate what you owe; you pay the state yourself.
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+        <div>
+          <label for="stateCode" class="ui-label">State where your employees work</label>
+          <input id="stateCode" formControlName="stateCode" class="form-input uppercase" maxlength="2" placeholder="FL">
+          <p *ngIf="settingsForm.get('stateCode')?.invalid" class="ui-field-error">Use the two-letter code, for example FL.</p>
+        </div>
+        <div>
+          <label for="stateEmployerId" class="ui-label">State unemployment account number</label>
+          <input id="stateEmployerId" formControlName="stateEmployerId" class="form-input" placeholder="Optional">
+        </div>
+        <div>
+          <label for="sutaRate" class="ui-label">Your unemployment tax rate (%)</label>
+          <input id="sutaRate" type="number" min="0" max="20" step="0.0001" formControlName="sutaRate" class="form-input" placeholder="2.7">
+          <p *ngIf="settingsForm.get('sutaRate')?.invalid" class="ui-field-error">Enter a percentage between 0 and 20, for example 2.7.</p>
+        </div>
+        <div>
+          <label for="sutaWageBase" class="ui-label">Taxable wage limit per employee ($ per year)</label>
+          <input id="sutaWageBase" type="number" min="0" step="1" formControlName="sutaWageBase" class="form-input" placeholder="7000">
+        </div>
+      </div>
+
+      <div *ngIf="stateHasIncomeTax" class="ui-alert ui-alert-warning mt-4" role="alert">
+        <strong>{{ settingsForm.get('stateCode')?.value | uppercase }} has a state income tax, and Jornixs does not calculate it yet.</strong>
+        W-2 payroll currently covers federal taxes only, which is complete for states without a wage income tax
+        ({{ noIncomeTaxStates.join(', ') }}). Do not rely on these pay stubs for employees in other states.
+      </div>
+    </section>
+
+    <section>
+      <h3 class="ui-section-title">What Jornixs calculates</h3>
+      <ul class="list-disc pl-5 pt-3 text-sm text-gray-300 space-y-1">
+        <li>Federal income tax withholding from each employee's Form W-4 (IRS Publication 15-T, percentage method).</li>
+        <li>Social Security and Medicare for employee and employer, including the annual wage limit and Additional Medicare tax.</li>
+        <li>Federal unemployment tax (FUTA) and the state unemployment tax configured above.</li>
+      </ul>
+      <p *ngIf="taxTablesYear()" class="text-gray-400 text-sm pt-3">Federal tax tables loaded through tax year {{ taxTablesYear() }}.</p>
+      <p class="text-gray-400 text-sm pt-1">
+        Not included: state or local income tax, pre-tax benefits (health insurance, 401(k)), tips, and paying or filing on your behalf.
+      </p>
+    </section>
+
+    <button type="submit" [disabled]="settingsForm.invalid || isSaving()" class="ui-btn ui-btn-primary">
+      {{ isSaving() ? 'Saving...' : 'Save Settings' }}
+    </button>
+  </form>
+</div>

@@ -30,7 +30,7 @@ export interface AddressSelection {
     <div class="space-y-3">
       <!-- Address input with autocomplete -->
       <div>
-        <label class="block text-gray-300 text-sm font-bold mb-2">{{ label }}</label>
+        <label class="ui-label">{{ label }}</label>
         <input
           #addressInput
           type="text"
@@ -42,7 +42,7 @@ export interface AddressSelection {
       </div>
 
       <!-- Map (only render on browser to avoid SSR errors) -->
-      <div *ngIf="isBrowser" class="rounded-lg overflow-hidden border border-gray-600" style="height: 300px;">
+      <div *ngIf="isBrowser" class="overflow-hidden rounded-xl border border-white/10" style="height: 300px;">
         <google-map
           #googleMap
           width="100%"
@@ -60,7 +60,7 @@ export interface AddressSelection {
       </div>
 
       <!-- Coordinates display -->
-      <div *ngIf="isBrowser && markerPosition().lat !== 0" class="flex gap-4 text-xs text-gray-400">
+      <div *ngIf="isBrowser && markerPosition().lat !== 0" class="flex gap-4 font-mono text-xs text-mist-400">
         <span>Lat: {{ markerPosition().lat | number:'1.6-6' }}</span>
         <span>Lng: {{ markerPosition().lng | number:'1.6-6' }}</span>
       </div>
@@ -91,12 +91,12 @@ export class AddressMapPickerComponent implements AfterViewInit, OnChanges {
     streetViewControl: false,
     fullscreenControl: false,
     styles: [
-      { elementType: 'geometry', stylers: [{ color: '#242f3e' }] },
-      { elementType: 'labels.text.stroke', stylers: [{ color: '#242f3e' }] },
-      { elementType: 'labels.text.fill', stylers: [{ color: '#746855' }] },
-      { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#38414e' }] },
-      { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#9ca5b3' }] },
-      { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#17263c' }] }
+      { elementType: 'geometry', stylers: [{ color: '#17233f' }] },
+      { elementType: 'labels.text.stroke', stylers: [{ color: '#101930' }] },
+      { elementType: 'labels.text.fill', stylers: [{ color: '#929db6' }] },
+      { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#2e4068' }] },
+      { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#b4bed3' }] },
+      { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0a1020' }] }
     ]
   };
 

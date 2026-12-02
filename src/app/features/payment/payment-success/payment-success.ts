@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http'; // <--- Importar HttpClient
 import { environment } from '../../../../environments/environment'; // Tu archivo de entorno
+import { AuthShellComponent } from '../../../shared/auth-shell/auth-shell';
 
 @Component({
   selector: 'app-payment-success',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, AuthShellComponent],
   templateUrl: './payment-success.html',
   styleUrl: './payment-success.css'
 })

@@ -1,0 +1,132 @@
+<div [formGroup]="group" class="space-y-6">
+
+  <!-- Step 1 -->
+  <section>
+    <h3 class="ui-section-title">Step 1: Personal information</h3>
+    <div class="grid grid-cols-1 md:grid-cols-6 gap-4 pt-4">
+      <div class="md:col-span-2">
+        <label for="w4-first-name" class="ui-label">First name</label>
+        <input id="w4-first-name" formControlName="firstName" class="form-input" autocomplete="given-name">
+        <p *ngIf="showError('firstName')" class="ui-field-error">First name is required.</p>
+      </div>
+      <div class="md:col-span-1">
+        <label for="w4-middle-initial" class="ui-label">M.I.</label>
+        <input id="w4-middle-initial" formControlName="middleInitial" class="form-input" maxlength="1">
+      </div>
+      <div class="md:col-span-3">
+        <label for="w4-last-name" class="ui-label">Last name</label>
+        <input id="w4-last-name" formControlName="lastName" class="form-input" autocomplete="family-name">
+        <p *ngIf="showError('lastName')" class="ui-field-error">Last name is required.</p>
+      </div>
+      <div class="md:col-span-3">
+        <label for="w4-street" class="ui-label">Address</label>
+        <input id="w4-street" formControlName="streetAddress" class="form-input" autocomplete="street-address">
+        <p *ngIf="showError('streetAddress')" class="ui-field-error">Address is required.</p>
+      </div>
+      <div class="md:col-span-3">
+        <label for="w4-city" class="ui-label">City, state and ZIP code</label>
+        <input id="w4-city" formControlName="cityStateZip" class="form-input" placeholder="Miami, FL 33101">
+        <p *ngIf="showError('cityStateZip')" class="ui-field-error">Use the format "City, ST ZIP" (for example Miami, FL 33101).</p>
+      </div>
+      <div class="md:col-span-3">
+        <label for="w4-ssn" class="ui-label">Social Security number</label>
+        <input id="w4-ssn" formControlName="ssn" class="form-input" placeholder="123-45-6789" maxlength="11"
+               inputmode="numeric" autocomplete="off" (input)="formatSsn($event)">
+        <p *ngIf="showError('ssn')" class="ui-field-error">SSN must be 9 digits (format: 123-45-6789).</p>
+      </div>
+    </div>
+
+    <fieldset class="mt-6">
+      <legend class="ui-label">Filing status</legend>
+      <div class="space-y-2 text-gray-300">
+        <label class="flex items-start gap-2 cursor-pointer">
+          <input type="radio" formControlName="filingStatus" value="SINGLE_OR_MFS" class="form-radio mt-1">
+          <span>Single or Married filing separately</span>
+        </label>
+        <label class="flex items-start gap-2 cursor-pointer">
+          <input type="radio" formControlName="filingStatus" value="MARRIED_JOINTLY" class="form-radio mt-1">
+          <span>Married filing jointly or Qualifying surviving spouse</span>
+        </label>
+        <label class="flex items-start gap-2 cursor-pointer">
+          <input type="radio" formControlName="filingStatus" value="HEAD_OF_HOUSEHOLD" class="form-radio mt-1">
+          <span>Head of household <span class="text-gray-400 text-sm">(unmarried and paying more than half the cost of keeping up a home for yourself and a qualifying individual)</span></span>
+        </label>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- Step 2 -->
+  <section>
+    <h3 class="ui-section-title">Step 2: Multiple jobs or spouse works</h3>
+    <label class="flex items-start gap-2 pt-4 text-gray-300 cursor-pointer">
+      <input type="checkbox" formControlName="multipleJobs" class="form-checkbox mt-0.5">
+      <span>There are only two jobs in total (you hold two jobs, or you are married filing jointly and your spouse also works).
+        <span class="block text-gray-400 text-sm">Check the same box on the Form W-4 for the other job.</span></span>
+    </label>
+  </section>
+
+  <!-- Step 3 -->
+  <section>
+    <h3 class="ui-section-title">Step 3: Dependent and other credits</h3>
+    <p class="text-gray-400 text-sm pt-3">Complete only if your total income will be $200,000 or less ($400,000 or less if married filing jointly). Leave blank otherwise.</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+      <div>
+        <label for="w4-children" class="ui-label">Qualifying children under 17</label>
+        <input id="w4-children" type="number" min="0" step="1" formControlName="qualifyingChildrenAmount" class="form-input" placeholder="0">
+        <p class="ui-hint">Number of children × $2,200. Enter the dollar amount.</p>
+      </div>
+      <div>
+        <label for="w4-dependents" class="ui-label">Other dependents</label>
+        <input id="w4-dependents" type="number" min="0" step="1" formControlName="otherDependentsAmount" class="form-input" placeholder="0">
+        <p class="ui-hint">Number of other dependents × $500. Enter the dollar amount.</p>
+      </div>
+      <div>
+        <label for="w4-other-credits" class="ui-label">Other credits</label>
+        <input id="w4-other-credits" type="number" min="0" step="1" formControlName="otherCredits" class="form-input" placeholder="0">
+        <p class="ui-hint">Optional. Any other tax credits you expect to claim.</p>
+      </div>
+    </div>
+    <p class="text-gray-300 pt-3">Step 3 total: <span class="font-medium font-mono">{{ dependentsTotal | currency:'USD':'symbol':'1.0-2' }}</span></p>
+  </section>
+
+  <!-- Step 4 -->
+  <section>
+    <h3 class="ui-section-title">Step 4: Other adjustments (optional)</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+      <div>
+        <label for="w4-other-income" class="ui-label">(a) Other income</label>
+        <input id="w4-other-income" type="number" min="0" step="1" formControlName="otherIncome" class="form-input" placeholder="0">
+        <p class="ui-hint">Yearly income not from jobs (interest, dividends, retirement).</p>
+      </div>
+      <div>
+        <label for="w4-deductions" class="ui-label">(b) Deductions</label>
+        <input id="w4-deductions" type="number" min="0" step="1" formControlName="deductions" class="form-input" placeholder="0">
+        <p class="ui-hint">Yearly deductions above the standard deduction.</p>
+      </div>
+      <div>
+        <label for="w4-extra" class="ui-label">(c) Extra withholding</label>
+        <input id="w4-extra" type="number" min="0" step="0.01" formControlName="extraWithholding" class="form-input" placeholder="0">
+        <p class="ui-hint">Additional tax to withhold from every paycheck.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Exempt -->
+  <section>
+    <h3 class="ui-section-title">Exempt from withholding</h3>
+    <label class="flex items-start gap-2 pt-4 text-gray-300 cursor-pointer">
+      <input type="checkbox" formControlName="exempt" class="form-checkbox mt-0.5">
+      <span>I claim exemption from withholding.
+        <span class="block text-gray-400 text-sm">Only if you had no federal income tax liability last year and expect none this year. No federal income tax will be withheld, and a new Form W-4 is needed next year.</span></span>
+    </label>
+  </section>
+
+  <!-- Step 5 -->
+  <section>
+    <h3 class="ui-section-title">Step 5: Sign</h3>
+    <label class="flex items-start gap-2 pt-4 text-gray-300 cursor-pointer">
+      <input type="checkbox" formControlName="certified" class="form-checkbox mt-0.5">
+      <span>{{ certificationLabel }}</span>
+    </label>
+  </section>
+</div>

@@ -1,12 +1,17 @@
-<div class="bg-gray-800 p-6 rounded-lg shadow-lg max-w-2xl mx-auto">
-  <h2 class="text-2xl font-bold mb-6 text-white">
-    {{ isEditMode() ? 'Edit' : 'New' }} Workplace
-  </h2>
-  <form [formGroup]="locationForm" (ngSubmit)="onSubmit()">
-    <div class="space-y-4">
+<div class="mx-auto max-w-2xl">
+  <header class="ui-page-header">
+    <div>
+      <p class="ui-eyebrow">Geofencing</p>
+      <h1 class="ui-title">{{ isEditMode() ? 'Edit' : 'New' }} workplace</h1>
+      <p class="ui-subtitle">Search for the address or drag the pin, then set how close workers must be to use the time clock.</p>
+    </div>
+  </header>
+
+  <form [formGroup]="locationForm" (ngSubmit)="onSubmit()" class="ui-card p-5 sm:p-6">
+    <div class="space-y-5">
       <div>
-        <label class="block text-gray-300 text-sm font-bold mb-2">Name</label>
-        <input formControlName="name" class="form-input" placeholder="e.g. Main Office">
+        <label for="location-name" class="ui-label">Name</label>
+        <input id="location-name" formControlName="name" class="form-input" placeholder="e.g. Main Office">
       </div>
 
       <!-- Map picker replaces manual lat/lng inputs -->
@@ -20,15 +25,15 @@
       />
 
       <div>
-        <label class="block text-gray-300 text-sm font-bold mb-2">Geofence Radius (meters)</label>
-        <input formControlName="geofenceRadiusMeters" type="number" class="form-input" placeholder="100">
-        <p class="text-gray-500 text-xs mt-1">Workers must be within this radius to clock in/out.</p>
+        <label for="location-radius" class="ui-label">Geofence radius (meters)</label>
+        <input id="location-radius" formControlName="geofenceRadiusMeters" type="number" class="form-input" placeholder="100">
+        <p class="ui-hint">Workers must be within this radius to clock in/out.</p>
       </div>
     </div>
 
-    <div class="flex items-center gap-4 mt-6">
-      <a routerLink="/admin/locations" class="bg-gray-600 hover:bg-gray-700 text-white text-center font-bold py-2 px-4 rounded w-full">Cancel</a>
-      <button type="submit" [disabled]="locationForm.invalid" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded w-full disabled:bg-gray-500">
+    <div class="mt-7 grid grid-cols-2 gap-3 border-t border-white/[0.08] pt-5">
+      <a routerLink="/admin/locations" class="ui-btn ui-btn-secondary">Cancel</a>
+      <button type="submit" [disabled]="locationForm.invalid" class="ui-btn ui-btn-primary">
         Save
       </button>
     </div>

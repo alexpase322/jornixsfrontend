@@ -28,6 +28,14 @@ export const serverRoutes: ServerRoute[] = [
     path: 'reset-password',
     renderMode: RenderMode.Client
   },
+  // W-2 payroll: everything here depends on the signed-in user's data
+  { path: 'admin/workers/:id/w4', renderMode: RenderMode.Client },
+  { path: 'admin/payroll', renderMode: RenderMode.Client },
+  { path: 'admin/payroll/history', renderMode: RenderMode.Client },
+  { path: 'admin/payroll/forms', renderMode: RenderMode.Client },
+  { path: 'admin/payroll/settings', renderMode: RenderMode.Client },
+  { path: 'worker/paystubs', renderMode: RenderMode.Client },
+  { path: 'worker/w4', renderMode: RenderMode.Client },
 
   // --- RESTO DE RUTAS (Prerenderizado) ---
   // Para todo lo demás, usamos Prerender (SSG) por defecto para máxima velocidad.

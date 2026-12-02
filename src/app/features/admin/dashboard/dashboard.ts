@@ -43,11 +43,13 @@ export class AdminDashboardComponent implements OnInit {
     datasets: [
       { 
         data: [], 
-        label: 'Horas Trabajadas',
-        backgroundColor: 'rgba(139, 92, 246, 0.8)', // Color violeta
-        borderColor: 'rgba(139, 92, 246, 1)',
+        label: 'Hours worked',
+        backgroundColor: 'rgba(107, 147, 247, 0.75)', // Brand accent
+        hoverBackgroundColor: 'rgba(134, 169, 255, 0.95)',
+        borderColor: 'rgba(134, 169, 255, 1)',
         borderWidth: 1,
-        borderRadius: 4
+        borderRadius: 6,
+        maxBarThickness: 44
       }
     ]
   });
@@ -56,10 +58,31 @@ export class AdminDashboardComponent implements OnInit {
     responsive: true,
     maintainAspectRatio: false,
     scales: {
-      x: { ticks: { color: '#9CA3AF' } },
-      y: { ticks: { color: '#9CA3AF' }, beginAtZero: true }
+      x: {
+        ticks: { color: '#929DB6', font: { family: 'Geist, sans-serif', size: 12 } },
+        grid: { display: false },
+        border: { color: 'rgba(255, 255, 255, 0.1)' }
+      },
+      y: {
+        ticks: { color: '#929DB6', font: { family: '"Geist Mono", monospace', size: 11 } },
+        grid: { color: 'rgba(255, 255, 255, 0.06)' },
+        border: { display: false },
+        beginAtZero: true
+      }
     },
-    plugins: { legend: { display: false } }
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#17233F',
+        borderColor: 'rgba(255, 255, 255, 0.12)',
+        borderWidth: 1,
+        titleColor: '#FFFFFF',
+        bodyColor: '#D3DAE8',
+        padding: 10,
+        cornerRadius: 8,
+        displayColors: false
+      }
+    }
   });
   // --- Fin de la configuración ---
 

@@ -1,0 +1,29 @@
+<div class="mx-auto max-w-3xl">
+  <header class="ui-page-header">
+    <div>
+      <p class="ui-eyebrow">Federal withholding</p>
+      <h1 class="ui-title">Form W-4</h1>
+      <p class="ui-subtitle">
+        <span *ngIf="worker() as w" class="font-medium text-mist-100">{{ w.fullName || w.email }} · </span>
+        Enter the employee's answers exactly as they appear on the signed form. The employee can also complete or update it from their own profile.
+      </p>
+    </div>
+  </header>
+
+  <form [formGroup]="w4Form" (ngSubmit)="save()" novalidate class="ui-card p-5 sm:p-6">
+    <app-w4-fields [group]="w4Form" [certificationLabel]="certificationLabel"></app-w4-fields>
+
+    <p *ngIf="w4Form.invalid && w4Form.touched" class="mt-5 text-sm text-red-300" role="alert">
+      Please review the fields marked in red and confirm the declaration in Step 5.
+    </p>
+    <div class="mt-7 grid grid-cols-2 gap-3 border-t border-white/[0.08] pt-5">
+      <a [routerLink]="['/admin/workers', workerId, 'edit']" class="ui-btn ui-btn-secondary">
+        Cancel
+      </a>
+      <button type="submit" [disabled]="isSaving()" class="ui-btn ui-btn-primary">
+        <span *ngIf="isSaving()" class="ui-spinner" aria-hidden="true"></span>
+        {{ isSaving() ? 'Saving...' : 'Save Form W-4' }}
+      </button>
+    </div>
+  </form>
+</div>

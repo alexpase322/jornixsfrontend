@@ -1,0 +1,195 @@
+<div class="space-y-6">
+  <app-payroll-tabs></app-payroll-tabs>
+
+  <div class="ui-alert ui-alert-info">
+    Each button below fills in the official IRS form with the totals of your finalized payrolls. Open the PDF, review it, complete anything left blank, then sign and send it yourself.
+    Jornixs does not send forms or payments to the IRS or the SSA.
+  </div>
+
+  <!-- Form 941 -->
+  <section class="ui-card space-y-4 p-5 sm:p-6">
+    <div>
+      <h3 class="ui-h3">Form 941: Employer's Quarterly Federal Tax Return</h3>
+      <p class="text-sm text-gray-400">Due the last day of the month after each quarter ends (April 30, July 31, October 31, January 31).</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+      <div>
+        <label for="year941" class="ui-label">Year</label>
+        <select id="year941" [(ngModel)]="year941" (ngModelChange)="form941.set(null)" class="form-input">
+          <option *ngFor="let y of years" [ngValue]="y">{{ y }}</option>
+        </select>
+      </div>
+      <div>
+        <label for="quarter941" class="ui-label">Quarter</label>
+        <select id="quarter941" [(ngModel)]="quarter941" (ngModelChange)="form941.set(null)" class="form-input">
+          <option *ngFor="let q of quarters" [ngValue]="q.value">{{ q.label }}</option>
+        </select>
+      </div>
+      <div>
+        <label for="deposits941" class="ui-label">Deposits you made ($, optional)</label>
+        <input id="deposits941" type="number" min="0" step="0.01" [(ngModel)]="deposits941" (ngModelChange)="form941.set(null)" class="form-input" placeholder="Line 13">
+      </div>
+      <button type="button" (click)="calculate941()" [disabled]="busy() === '941'" class="ui-btn ui-btn-primary">
+        {{ busy() === '941' ? 'Calculating...' : 'Calculate' }}
+      </button>
+    </div>
+
+    <div *ngIf="form941() as f" class="space-y-3">
+      <div class="overflow-x-auto">
+        <table class="ui-table ui-table-sm">
+          <tbody>
+            <tr><td class="text-gray-400 w-16">1</td><td>Employees paid in the pay period that includes the 12th of the quarter's last month</td><td class="text-right font-mono">{{ f.line1EmployeeCount }}</td></tr>
+            <tr><td class="text-gray-400">2</td><td>Wages, tips, and other compensation</td><td class="text-right font-mono">{{ f.line2Wages | currency }}</td></tr>
+            <tr><td class="text-gray-400">3</td><td>Federal income tax withheld</td><td class="text-right font-mono">{{ f.line3FederalIncomeTax | currency }}</td></tr>
+            <tr><td class="text-gray-400">5a</td><td>Social security tax on {{ f.line5aWages | currency }} of wages (12.4%)</td><td class="text-right font-mono">{{ f.line5aTax | currency }}</td></tr>
+            <tr><td class="text-gray-400">5c</td><td>Medicare tax on {{ f.line5cWages | currency }} of wages (2.9%)</td><td class="text-right font-mono">{{ f.line5cTax | currency }}</td></tr>
+            <tr *ngIf="f.line5dTax > 0"><td class="text-gray-400">5d</td><td>Additional Medicare tax on {{ f.line5dWages | currency }} of wages (0.9%)</td><td class="text-right font-mono">{{ f.line5dTax | currency }}</td></tr>
+            <tr><td class="text-gray-400">6</td><td>Total taxes before adjustments</td><td class="text-right font-mono">{{ f.line6TotalBeforeAdjustments | currency }}</td></tr>
+            <tr *ngIf="f.line7FractionsOfCents !== 0"><td class="text-gray-400">7</td><td>Adjustment for fractions of cents</td><td class="text-right font-mono">{{ f.line7FractionsOfCents | currency }}</td></tr>
+            <tr class="font-bold"><td class="text-gray-400">12</td><td>Total taxes for the quarter</td><td class="text-right font-mono">{{ f.line12TotalTaxes | currency }}</td></tr>
+            <tr *ngIf="f.line13Deposits !== null"><td class="text-gray-400">13</td><td>Deposits for the quarter</td><td class="text-right font-mono">{{ f.line13Deposits | currency }}</td></tr>
+            <tr *ngIf="f.line14BalanceDue !== null" class="text-amber-300"><td>14</td><td>Balance due</td><td class="text-right font-mono">{{ f.line14BalanceDue | currency }}</td></tr>
+            <tr *ngIf="f.line15Overpayment !== null"><td class="text-gray-400">15</td><td>Overpayment</td><td class="text-right font-mono">{{ f.line15Overpayment | currency }}</td></tr>
+            <tr *ngIf="!f.under2500"><td class="text-gray-400">16</td><td>Tax liability by month</td><td class="text-right font-mono">{{ f.month1Liability | currency }} · {{ f.month2Liability | currency }} · {{ f.month3Liability | currency }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="list-disc pl-5 text-sm text-gray-400 space-y-1">
+        <li *ngFor="let note of f.notes">{{ note }}</li>
+      </ul>
+      <button *ngIf="f.officialFormAvailable" type="button" (click)="download941()" [disabled]="busy() === '941-pdf'" class="ui-btn ui-btn-secondary">
+        {{ busy() === '941-pdf' ? 'Preparing...' : 'Download filled Form 941 (PDF)' }}
+      </button>
+      <p *ngIf="!f.officialFormAvailable" class="text-amber-300 text-sm">The official Form 941 for {{ f.year }} has not been added to Jornixs yet. Use the figures above on the IRS form.</p>
+    </div>
+  </section>
+
+  <!-- Form 940 -->
+  <section class="ui-card space-y-4 p-5 sm:p-6">
+    <div>
+      <h3 class="ui-h3">Form 940: Employer's Annual Federal Unemployment (FUTA) Tax Return</h3>
+      <p class="text-sm text-gray-400">Due January 31 of the following year.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+      <div>
+        <label for="year940" class="ui-label">Year</label>
+        <select id="year940" [(ngModel)]="year940" (ngModelChange)="form940.set(null)" class="form-input">
+          <option *ngFor="let y of years" [ngValue]="y">{{ y }}</option>
+        </select>
+      </div>
+      <div>
+        <label for="deposits940" class="ui-label">FUTA deposits you made ($, optional)</label>
+        <input id="deposits940" type="number" min="0" step="0.01" [(ngModel)]="deposits940" (ngModelChange)="form940.set(null)" class="form-input" placeholder="Line 13">
+      </div>
+      <button type="button" (click)="calculate940()" [disabled]="busy() === '940'" class="ui-btn ui-btn-primary">
+        {{ busy() === '940' ? 'Calculating...' : 'Calculate' }}
+      </button>
+    </div>
+
+    <div *ngIf="form940() as f" class="space-y-3">
+      <div class="overflow-x-auto">
+        <table class="ui-table ui-table-sm">
+          <tbody>
+            <tr><td class="text-gray-400 w-16">1a</td><td>State where you pay unemployment tax</td><td class="text-right font-mono">{{ f.stateCode || '—' }}</td></tr>
+            <tr><td class="text-gray-400">3</td><td>Total payments to all employees</td><td class="text-right font-mono">{{ f.line3TotalPayments | currency }}</td></tr>
+            <tr><td class="text-gray-400">5</td><td>Payments to each employee in excess of $7,000</td><td class="text-right font-mono">{{ f.line5PaymentsOver7000 | currency }}</td></tr>
+            <tr><td class="text-gray-400">7</td><td>Total taxable FUTA wages</td><td class="text-right font-mono">{{ f.line7TaxableFutaWages | currency }}</td></tr>
+            <tr class="font-bold"><td class="text-gray-400">12</td><td>Total FUTA tax (0.6%)</td><td class="text-right font-mono">{{ f.line12TotalFutaTax | currency }}</td></tr>
+            <tr *ngIf="f.line13Deposits !== null"><td class="text-gray-400">13</td><td>FUTA tax deposited for the year</td><td class="text-right font-mono">{{ f.line13Deposits | currency }}</td></tr>
+            <tr *ngIf="f.line14BalanceDue !== null" class="text-amber-300"><td>14</td><td>Balance due</td><td class="text-right font-mono">{{ f.line14BalanceDue | currency }}</td></tr>
+            <tr *ngIf="f.line15Overpayment !== null"><td class="text-gray-400">15</td><td>Overpayment</td><td class="text-right font-mono">{{ f.line15Overpayment | currency }}</td></tr>
+            <tr *ngIf="f.quarterlyBreakdownRequired"><td class="text-gray-400">16</td><td>FUTA liability by quarter</td><td class="text-right font-mono">{{ f.quarter1Liability | currency }} · {{ f.quarter2Liability | currency }} · {{ f.quarter3Liability | currency }} · {{ f.quarter4Liability | currency }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="list-disc pl-5 text-sm text-gray-400 space-y-1">
+        <li *ngFor="let note of f.notes">{{ note }}</li>
+      </ul>
+      <button *ngIf="f.officialFormAvailable" type="button" (click)="download940()" [disabled]="busy() === '940-pdf'" class="ui-btn ui-btn-secondary">
+        {{ busy() === '940-pdf' ? 'Preparing...' : 'Download filled Form 940 (PDF)' }}
+      </button>
+      <p *ngIf="!f.officialFormAvailable" class="text-amber-300 text-sm">The official Form 940 for {{ f.year }} has not been added to Jornixs yet. Use the figures above on the IRS form.</p>
+    </div>
+  </section>
+
+  <!-- Forms W-2 / W-3 -->
+  <section class="ui-card space-y-4 p-5 sm:p-6">
+    <div>
+      <h3 class="ui-h3">Form W-2: Wage and Tax Statement</h3>
+      <p class="text-sm text-gray-400">Give each employee their copies, and file with the Social Security Administration, by January 31.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+      <div>
+        <label for="yearW2" class="ui-label">Year</label>
+        <select id="yearW2" [(ngModel)]="yearW2" (ngModelChange)="w2Report.set(null)" class="form-input">
+          <option *ngFor="let y of years" [ngValue]="y">{{ y }}</option>
+        </select>
+      </div>
+      <button type="button" (click)="calculateW2()" [disabled]="busy() === 'w2'" class="ui-btn ui-btn-primary">
+        {{ busy() === 'w2' ? 'Calculating...' : 'Calculate' }}
+      </button>
+    </div>
+
+    <div *ngIf="w2Report() as r" class="space-y-3">
+      <div *ngIf="r.employees.length > 0" class="overflow-x-auto">
+        <table class="ui-table ui-table-sm">
+          <thead>
+            <tr class="text-gray-400">
+              <th>Employee</th>
+              <th>SSN</th>
+              <th class="text-right">1 Wages</th>
+              <th class="text-right">2 Federal tax</th>
+              <th class="text-right">3 Soc. sec. wages</th>
+              <th class="text-right">4 Soc. sec. tax</th>
+              <th class="text-right">5 Medicare wages</th>
+              <th class="text-right">6 Medicare tax</th>
+              <th class="text-right">12 TT Overtime</th>
+              <th class="text-right">W-2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let w2 of r.employees">
+              <td>{{ w2.employeeName }}</td>
+              <td class="font-mono" [ngClass]="w2.ssnLast4 ? 'text-gray-300' : 'text-yellow-300'">{{ w2.ssnLast4 ? '***-**-' + w2.ssnLast4 : 'missing' }}</td>
+              <td class="text-right font-mono">{{ w2.box1Wages | currency }}</td>
+              <td class="text-right font-mono">{{ w2.box2FederalIncomeTax | currency }}</td>
+              <td class="text-right font-mono">{{ w2.box3SocialSecurityWages | currency }}</td>
+              <td class="text-right font-mono">{{ w2.box4SocialSecurityTax | currency }}</td>
+              <td class="text-right font-mono">{{ w2.box5MedicareWages | currency }}</td>
+              <td class="text-right font-mono">{{ w2.box6MedicareTax | currency }}</td>
+              <td class="text-right font-mono">{{ w2.box12QualifiedOvertime | currency }}</td>
+              <td class="text-right">
+                <button *ngIf="r.officialFormAvailable" type="button" (click)="downloadW2(w2)" [disabled]="busy() === 'w2-' + w2.workerId" class="text-accent-300 hover:underline disabled:text-gray-500">Download</button>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2" class="text-right">W-3 TOTALS ({{ r.employees.length }} forms)</td>
+              <td class="text-right font-mono">{{ r.totals.box1Wages | currency }}</td>
+              <td class="text-right font-mono">{{ r.totals.box2FederalIncomeTax | currency }}</td>
+              <td class="text-right font-mono">{{ r.totals.box3SocialSecurityWages | currency }}</td>
+              <td class="text-right font-mono">{{ r.totals.box4SocialSecurityTax | currency }}</td>
+              <td class="text-right font-mono">{{ r.totals.box5MedicareWages | currency }}</td>
+              <td class="text-right font-mono">{{ r.totals.box6MedicareTax | currency }}</td>
+              <td class="text-right font-mono">{{ r.totals.box12QualifiedOvertime | currency }}</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <ul class="list-disc pl-5 text-sm text-gray-400 space-y-1">
+        <li *ngFor="let note of r.notes">{{ note }}</li>
+      </ul>
+      <div *ngIf="r.employees.length > 0" class="flex flex-wrap gap-3">
+        <button *ngIf="r.officialFormAvailable" type="button" (click)="downloadAllW2()" [disabled]="busy() === 'w2-all'" class="ui-btn ui-btn-secondary">
+          {{ busy() === 'w2-all' ? 'Preparing...' : 'Download all W-2s (PDF)' }}
+        </button>
+        <button type="button" (click)="downloadW3()" [disabled]="busy() === 'w3'" class="ui-btn ui-btn-secondary">
+          {{ busy() === 'w3' ? 'Preparing...' : 'Download W-3 totals (PDF)' }}
+        </button>
+      </div>
+      <p *ngIf="!r.officialFormAvailable" class="text-amber-300 text-sm">The official Form W-2 for {{ r.year }} has not been added to Jornixs yet. Use the figures above on the IRS form.</p>
+    </div>
+  </section>
+</div>

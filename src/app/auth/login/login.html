@@ -1,49 +1,61 @@
-<div class="min-h-screen bg-gray-900 flex items-center justify-center">
-  <div class="max-w-md w-full bg-gray-800 p-8 rounded-lg shadow-lg">
-    <div class="text-center mb-8">
-      <h2 class="text-3xl font-extrabold text-white">Log in</h2>
-      <p class="mt-2 text-gray-400">Access your Jornixs account</p>
+<app-auth-shell eyebrow="Log in" title="Welcome" accent="back." subtitle="Sign in to your Jornixs account to track hours, approve timesheets and run payroll.">
+  <form [formGroup]="loginForm" (ngSubmit)="onLogin()" novalidate>
+    <div>
+      <label for="email" class="ui-label">E-mail</label>
+      <input
+        id="email"
+        type="email"
+        formControlName="email"
+        class="form-input"
+        placeholder="you@company.com"
+        autocomplete="email"
+        inputmode="email"
+      />
+      <p *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched" class="ui-field-error">
+        Enter a valid e-mail address.
+      </p>
     </div>
 
-    <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
-      <div class="mb-4">
-        <label for="email" class="block text-gray-300 text-sm font-bold mb-2">E-mail</label>
-        <input 
-          id="email"
-          type="email" 
-          formControlName="email"
-          class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          placeholder="your@email.com"
-        />
+    <div class="mt-5">
+      <div class="flex items-baseline justify-between gap-3">
+        <label for="password" class="ui-label">Password</label>
+        <a routerLink="/forgot-password" class="ui-focus rounded text-[0.8125rem] font-medium text-accent-300 transition-colors hover:text-accent-200">Forgot your password?</a>
       </div>
-
-      <div class="mb-6">
-        <label for="password" class="block text-gray-300 text-sm font-bold mb-2">Password</label>
-        <input 
+      <div class="relative">
+        <input
           id="password"
-          type="password" 
+          [type]="showPassword() ? 'text' : 'password'"
           formControlName="password"
-          class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          class="form-input pr-12"
           placeholder="••••••••"
+          autocomplete="current-password"
         />
-      </div>
-
-      <div class="flex items-center justify-between">
-        <button 
-          type="submit" 
-          [disabled]="loginForm.invalid"
-          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md focus:outline-none focus:shadow-outline disabled:bg-gray-500 disabled:cursor-not-allowed"
-        >
-          Enter
+        <button type="button" (click)="showPassword.set(!showPassword())"
+                class="ui-focus absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-lg text-mist-400 transition-colors hover:text-white"
+                [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="showPassword()">
+          <svg *ngIf="!showPassword()" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <svg *ngIf="showPassword()" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+          </svg>
         </button>
       </div>
-    </form>
-    <div class="text-center mt-4">
-      <a routerLink="/forgot-password" class="text-sm text-blue-400 hover:underline">Forgot your password?</a>
-    </div>
-    <div *ngIf="errorMessage" class="mt-4 bg-red-800 border border-red-600 text-red-200 px-4 py-3 rounded-md text-center">
-      <p>{{ errorMessage }}</p>
     </div>
 
-  </div>
-</div>
+    <div *ngIf="errorMessage" class="ui-alert ui-alert-error mt-5" role="alert">
+      {{ errorMessage }}
+    </div>
+
+    <button type="submit" [disabled]="loginForm.invalid || isSubmitting()" class="ui-btn ui-btn-primary ui-btn-lg mt-7 w-full">
+      <span *ngIf="isSubmitting()" class="ui-spinner" aria-hidden="true"></span>
+      {{ isSubmitting() ? 'Signing in...' : 'Log in' }}
+    </button>
+  </form>
+
+  <p class="mt-8 border-t border-white/10 pt-6 text-sm text-mist-400">
+    New to Jornixs?
+    <a routerLink="/" fragment="pricing" class="ui-link">See plans and start a free trial</a>
+  </p>
+</app-auth-shell>

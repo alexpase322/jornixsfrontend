@@ -1,35 +1,68 @@
-<div class="bg-gray-800 p-6 rounded-lg shadow-lg max-w-lg mx-auto">
-  <h2 class="text-2xl font-bold mb-4 text-white">Invite New Employee</h2>
-  <form [formGroup]="inviteForm" (ngSubmit)="sendInvitation()">
-    <div class="mb-4">
-      <label for="email" class="block text-gray-300 text-sm font-bold mb-2">Email</label>
-      <input id="email" type="email" formControlName="email" class="form-input" placeholder="nuevo.empleado@correo.com">
+<div class="mx-auto max-w-xl">
+  <header class="ui-page-header">
+    <div>
+      <p class="ui-eyebrow">Team</p>
+      <h1 class="ui-title">Invite a worker</h1>
+      <p class="ui-subtitle">They receive an e-mail with a link to create their account and fill in their tax form.</p>
     </div>
-    <div class="mb-6">
-      <label for="hourlyRate" class="block text-gray-300 text-sm font-bold mb-2">Hourly Rate</label>
-      <input id="hourlyRate" type="number" formControlName="hourlyRate" class="form-input" placeholder="25.50">
+  </header>
+
+  <form [formGroup]="inviteForm" (ngSubmit)="sendInvitation()" class="ui-card p-5 sm:p-6">
+    <div class="space-y-5">
+      <div>
+        <label for="email" class="ui-label">Email</label>
+        <input id="email" type="email" formControlName="email" class="form-input" placeholder="new.worker@email.com" autocomplete="off">
+      </div>
+
+      <fieldset>
+        <legend class="ui-label">Worker type</legend>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label class="ui-choice" [class.is-selected]="inviteForm.get('workerType')?.value === 'CONTRACTOR_1099'">
+            <input type="radio" formControlName="workerType" value="CONTRACTOR_1099" class="form-radio mt-0.5">
+            <span>
+              <span class="block font-semibold text-white">1099 contractor</span>
+              <span class="mt-0.5 block text-sm leading-snug text-mist-400">Paid the full amount. No taxes withheld. Fills out a W-9.</span>
+            </span>
+          </label>
+          <label class="ui-choice" [class.is-selected]="inviteForm.get('workerType')?.value === 'EMPLOYEE_W2'">
+            <input type="radio" formControlName="workerType" value="EMPLOYEE_W2" class="form-radio mt-0.5">
+            <span>
+              <span class="block font-semibold text-white">W-2 employee</span>
+              <span class="mt-0.5 block text-sm leading-snug text-mist-400">Taxes are withheld from each paycheck. Fills out a W-4.</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div>
+          <label for="hourlyRate" class="ui-label">Hourly rate ($)</label>
+          <input id="hourlyRate" type="number" formControlName="hourlyRate" class="form-input font-mono" placeholder="25.50">
+        </div>
+        <div>
+          <label for="workLocationId" class="ui-label">Workplace (optional)</label>
+          <select id="workLocationId" formControlName="workLocationId" class="form-input">
+            <option [ngValue]="null">Unassigned</option>
+            <option *ngFor="let loc of locations()" [value]="loc.id">{{ loc.name }}</option>
+          </select>
+        </div>
+      </div>
     </div>
-    <div class="mb-6">
-      <label for="workLocationId" class="block text-gray-300 text-sm font-bold mb-2">Workplace (Optional)</label>
-      <select id="workLocationId" formControlName="workLocationId" class="form-input">
-        <option [ngValue]="null">Unassigned</option>
-        <option *ngFor="let loc of locations()" [value]="loc.id">{{ loc.name }}</option>
-      </select>
+
+    <div *ngIf="successMessage()" class="ui-alert ui-alert-success mt-5" role="status">
+      {{ successMessage() }}
     </div>
-    <div class="flex items-center gap-4 mt-6">
-        <a routerLink="/admin/workers" class="bg-gray-600 hover:bg-gray-700 text-white text-center font-bold py-2 px-4 rounded w-full">
+    <div *ngIf="errorMessage()" class="ui-alert ui-alert-error mt-5" role="alert">
+      {{ errorMessage() }}
+    </div>
+
+    <div class="mt-7 grid grid-cols-2 gap-3 border-t border-white/[0.08] pt-5">
+        <a routerLink="/admin/workers" class="ui-btn ui-btn-secondary">
             Cancel
         </a>
-        <button type="submit" [disabled]="inviteForm.invalid" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded w-full disabled:bg-gray-500">
-            Send Invitation
+        <button type="submit" [disabled]="inviteForm.invalid" class="ui-btn ui-btn-primary">
+            Send invitation
         </button>
     </div>
   </form>
-
-  <div *ngIf="successMessage()" class="mt-4 text-center bg-green-800 border border-green-600 text-green-200 px-4 py-3 rounded-md">
-    {{ successMessage() }}
-  </div>
-  <div *ngIf="errorMessage()" class="mt-4 text-center bg-red-800 border border-red-600 text-red-200 px-4 py-3 rounded-md">
-    {{ errorMessage() }}
-  </div>
 </div>

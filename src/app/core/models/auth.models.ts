@@ -1,3 +1,5 @@
+import { W4Data } from './payroll.models';
+
 export interface AuthResponse {
   token: string;
 }
@@ -40,11 +42,14 @@ export interface PayrollReport {
 
 export interface RegistrationCompletionRequest {
   token: string;
-  fullName: string;
   password: string;
-  streetAddress: string;
-  cityStateZip: string;
-  ssn: string;
+  // 1099 contractors (W-9 information)
+  fullName?: string;
+  streetAddress?: string;
+  cityStateZip?: string;
+  ssn?: string;
+  // W-2 employees (Form W-4)
+  w4?: W4Data;
 }
 
 export interface ForgotPasswordRequest {

@@ -9,6 +9,7 @@ import { HttpParams } from '@angular/common/http';
 import { ConsolidatedPayrollReport } from '../models/admin.models';
 import { DetailedPayrollReport } from '../models/admin.models';
 import { TimeLog } from '../models/timelog.models'; // Y este también
+import { WorkerType } from '../models/payroll.models';
 
 @Injectable({
   providedIn: 'root'
@@ -46,8 +47,17 @@ export class AdminService {
     });
   }
 
-  generateConsolidatedReport(startDate: string, endDate: string): Observable<ConsolidatedPayrollReport> {
-    const params = new HttpParams().set('startDate', startDate).set('endDate', endDate);
+  /** Start and end dates plus, optionally, only 1099 contractors or only W-2 employees. */
+  private reportParams(startDate: string, endDate: string, workerType?: WorkerType | null): HttpParams {
+    let params = new HttpParams().set('startDate', startDate).set('endDate', endDate);
+    if (workerType) {
+      params = params.set('workerType', workerType);
+    }
+    return params;
+  }
+
+  generateConsolidatedReport(startDate: string, endDate: string, workerType?: WorkerType | null): Observable<ConsolidatedPayrollReport> {
+    const params = this.reportParams(startDate, endDate, workerType);
     return this.http.get<ConsolidatedPayrollReport>(`${this.ADMIN_URL}/reports/consolidated-payroll`, { params });
   }
 
@@ -57,8 +67,8 @@ export class AdminService {
     return this.http.get<DetailedPayrollReport>(`${this.ADMIN_URL}/reports/detailed-payroll/${workerId}`, { params });
   }
 
-  downloadConsolidatedPdf(startDate: string, endDate: string): Observable<Blob> {
-    const params = new HttpParams().set('startDate', startDate).set('endDate', endDate);
+  downloadConsolidatedPdf(startDate: string, endDate: string, workerType?: WorkerType | null): Observable<Blob> {
+    const params = this.reportParams(startDate, endDate, workerType);
     // Le decimos a HttpClient que esperamos un archivo (Blob)
     return this.http.get(`${this.ADMIN_URL}/reports/consolidated-payroll/pdf`, { 
       params, 
@@ -66,8 +76,8 @@ export class AdminService {
     });
   }
 
-  downloadConsolidatedExcel(startDate: string, endDate: string): Observable<Blob> {
-    const params = new HttpParams().set('startDate', startDate).set('endDate', endDate);
+  downloadConsolidatedExcel(startDate: string, endDate: string, workerType?: WorkerType | null): Observable<Blob> {
+    const params = this.reportParams(startDate, endDate, workerType);
     return this.http.get(`${this.ADMIN_URL}/reports/consolidated-payroll/excel`, { 
       params, 
       responseType: 'blob' 

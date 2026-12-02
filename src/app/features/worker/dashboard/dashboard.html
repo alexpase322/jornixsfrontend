@@ -1,72 +1,101 @@
-<div class="space-y-8">
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-    <div class="bg-gray-800 p-6 rounded-lg shadow-lg col-span-1">
-      <h3 class="text-gray-400 text-sm font-medium">Current Status</h3>
-      <p class="text-3xl font-bold mt-2">{{ currentStatus() }}</p>
-    </div>
-    <div class="bg-gray-800 p-6 rounded-lg shadow-lg col-span-1 md:col-span-2">
-      <h3 class="text-gray-400 text-sm font-medium">Quick Actions</h3>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
-        <button (click)="onClockIn()"
+<header class="ui-page-header">
+  <div>
+    <p class="ui-eyebrow">My panel</p>
+    <h1 class="ui-title">Time clock</h1>
+    <p class="ui-subtitle">Clock in and out, record your lunch break, and send the week for approval when it is complete.</p>
+  </div>
+</header>
+
+<div class="space-y-6">
+  <div class="ui-stagger grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
+    <section class="ui-card p-5 sm:p-6" aria-labelledby="status-heading">
+      <h2 id="status-heading" class="ui-stat-label">Current status</h2>
+      <p class="mt-4 flex items-center gap-3" role="status">
+        <span class="relative flex h-3 w-3 shrink-0">
+          <span *ngIf="currentStatus() === 'Working'" class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
+          <span class="relative inline-flex h-3 w-3 rounded-full"
+                [ngClass]="{
+                  'bg-emerald-400': currentStatus() === 'Working',
+                  'bg-amber-400': currentStatus() === 'On Lunch',
+                  'bg-accent-400': currentStatus() === 'Shift Finished',
+                  'bg-mist-500': currentStatus() === 'Out of Office'
+                }"></span>
+        </span>
+        <span class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{{ currentStatus() }}</span>
+      </p>
+    </section>
+
+    <section class="ui-card p-5 sm:p-6 md:col-span-2" aria-labelledby="actions-heading">
+      <h2 id="actions-heading" class="ui-stat-label">Quick actions</h2>
+      <div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <button type="button" (click)="onClockIn()"
                 [disabled]="currentStatus() !== 'Out of Office' && currentStatus() !== 'Shift Finished'"
-                class="action-button bg-green-600 hover:bg-green-700">
-          Clock In
+                class="ui-btn ui-btn-primary ui-btn-lg clock-action">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" /></svg>
+          Clock in
         </button>
-        <button (click)="onStartLunch()"
+        <button type="button" (click)="onStartLunch()"
                 [disabled]="currentStatus() !== 'Working'"
-                class="action-button bg-yellow-600 hover:bg-yellow-700">
-          Start Lunch
+                class="ui-btn ui-btn-secondary ui-btn-lg clock-action">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25v13.5m-7.5-13.5v13.5" /></svg>
+          Start lunch
         </button>
-        <button (click)="onEndLunch()"
+        <button type="button" (click)="onEndLunch()"
                 [disabled]="currentStatus() !== 'On Lunch'"
-                class="action-button bg-blue-600 hover:bg-blue-700">
-          End Lunch
+                class="ui-btn ui-btn-primary ui-btn-lg clock-action">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" /></svg>
+          End lunch
         </button>
-        <button (click)="onClockOut()"
+        <button type="button" (click)="onClockOut()"
                 [disabled]="currentStatus() !== 'Working'"
-                class="action-button bg-red-600 hover:bg-red-700">
-          Clock Out
+                class="ui-btn ui-btn-danger ui-btn-lg clock-action">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 7.5A2.25 2.25 0 017.5 5.25h9a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25h-9a2.25 2.25 0 01-2.25-2.25v-9z" /></svg>
+          Clock out
         </button>
       </div>
-    </div>
+      <p class="mt-3 text-xs text-mist-400">Your location is checked against your workplace when you clock in and out.</p>
+    </section>
   </div>
 
+  <div *ngIf="successMessage()" class="ui-alert ui-alert-success" role="status">
+    {{ successMessage() }}
+  </div>
+  <div *ngIf="errorMessage()" class="ui-alert ui-alert-error" role="alert">
+    {{ errorMessage() }}
+  </div>
 
-  <div class="bg-gray-800 p-6 rounded-lg shadow-lg">
-    <div class="flex justify-between items-center mb-4">
-      <h3 class="text-xl font-bold">Records of the Week</h3>
-      <button (click)="submitWeek()"
-              class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded disabled:bg-gray-500"
+  <section class="ui-card" aria-labelledby="records-heading">
+    <div class="flex flex-col gap-3 border-b border-white/[0.08] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div>
+        <h2 id="records-heading" class="ui-h3">Records of the week</h2>
+        <p class="mt-0.5 text-sm text-mist-400">Every clock event you registered, Monday to Sunday.</p>
+      </div>
+      <button type="button" (click)="submitWeek()"
+              class="ui-btn ui-btn-primary"
               [disabled]="weeklyLogs().length === 0">
-       Send Week for Approval
+        Send week for approval
       </button>
     </div>
-    <div *ngIf="successMessage()" class="mb-4 text-center bg-green-800 text-green-200 p-3 rounded-md">
-      {{ successMessage() }}
-    </div>
-    <div *ngIf="errorMessage()" class="mb-4 bg-red-800 text-red-200 px-4 py-3 rounded-md text-center">
-      <p>{{ errorMessage() }}</p>
-    </div>
     <div class="overflow-x-auto">
-      <table class="min-w-full">
+      <table class="ui-table">
         <thead>
-          <tr class="border-b border-gray-700">
-            <th class="py-3 px-4 text-left text-gray-400">Date</th>
-            <th class="py-3 px-4 text-left text-gray-400">Event</th>
-            <th class="py-3 px-4 text-left text-gray-400">Time</th>
+          <tr>
+            <th class="sm:pl-6">Date</th>
+            <th>Event</th>
+            <th class="text-right sm:pr-6">Time</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let log of weeklyLogs()" class="border-b border-gray-600 hover:bg-gray-700">
-            <td class="py-3 px-4">{{ formatLogDate(log.timestamp) }}</td>
-            <td class="py-3 px-4">{{ formatEventType(log.eventType) }}</td>
-            <td class="py-3 px-4 font-mono">{{ formatLogTime(log.timestamp) }}</td>
+          <tr *ngFor="let log of weeklyLogs()">
+            <td class="sm:pl-6">{{ formatLogDate(log.timestamp) }}</td>
+            <td>{{ formatEventType(log.eventType) }}</td>
+            <td class="text-right font-mono sm:pr-6">{{ formatLogTime(log.timestamp) }}</td>
           </tr>
           <tr *ngIf="weeklyLogs().length === 0">
-            <td colspan="3" class="text-center py-8 text-gray-500">There are no records this week.</td>
+            <td colspan="3" class="ui-empty">There are no records this week. Use "Clock in" to start your first shift.</td>
           </tr>
         </tbody>
       </table>
     </div>
-  </div>
+  </section>
 </div>

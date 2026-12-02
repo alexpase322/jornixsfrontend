@@ -14,6 +14,8 @@ export class ProfileComponent implements OnInit {
   profileForm: FormGroup;
   successMessage = signal<string | null>(null);
   errorMessage = signal<string | null>(null);
+  // W-2 employees keep their tax information on Form W-4 instead of a W-9
+  isW2Employee = signal(false);
 
   constructor(private fb: FormBuilder, private profileService: ProfileService) {
     this.profileForm = this.fb.group({
@@ -35,6 +37,7 @@ export class ProfileComponent implements OnInit {
   ngOnInit(): void {
     this.profileService.getProfile().subscribe(profile => {
       this.profileForm.patchValue(profile);
+      this.isW2Employee.set(profile.workerType === 'EMPLOYEE_W2');
     });
   }
 
@@ -60,18 +63,18 @@ export class ProfileComponent implements OnInit {
     );
 
     if (Object.keys(formData).length === 0) {
-      this.errorMessage.set('No hay cambios para guardar.');
+      this.errorMessage.set('There are no changes to save.');
       return;
     }
 
     this.profileService.updateProfile(formData).subscribe({
       next: () => {
-        this.successMessage.set('Perfil actualizado con exito!');
+        this.successMessage.set('Profile updated successfully.');
         this.profileForm.get('newPassword')?.reset('');
         setTimeout(() => this.successMessage.set(null), 3000);
       },
       error: () => {
-        this.errorMessage.set('Error al actualizar el perfil.');
+        this.errorMessage.set('Could not update the profile.');
       }
     });
   }

@@ -34,6 +34,7 @@ export class PayrollReportComponent implements OnInit, AfterViewInit, OnDestroy 
     // Form holds ISO (YYYY-MM-DD) values; flatpickr displays MM/DD/YYYY.
     this.reportForm = this.fb.group({
       reportType: ['CONSOLIDATED', Validators.required],
+      workerType: [''],
       workerId: [null],
       startDate: ['', Validators.required],
       endDate: ['', Validators.required],
@@ -131,10 +132,10 @@ export class PayrollReportComponent implements OnInit, AfterViewInit, OnDestroy 
     this.consolidatedReport.set(null);
     this.detailedReport.set(null);
 
-    const { reportType, workerId, startDate, endDate } = this.reportForm.value;
+    const { reportType, workerType, workerId, startDate, endDate } = this.reportForm.value;
 
     if (reportType === 'CONSOLIDATED') {
-      this.adminService.generateConsolidatedReport(startDate, endDate).subscribe(data => {
+      this.adminService.generateConsolidatedReport(startDate, endDate, workerType || null).subscribe(data => {
         this.consolidatedReport.set(data);
         this.isLoading.set(false);
       });
@@ -148,16 +149,16 @@ export class PayrollReportComponent implements OnInit, AfterViewInit, OnDestroy 
 
   downloadPdf(): void {
     if (!this.consolidatedReport() || this.reportForm.invalid) return;
-    const { startDate, endDate } = this.reportForm.value;
-    this.adminService.downloadConsolidatedPdf(startDate, endDate).subscribe(blob => {
+    const { startDate, endDate, workerType } = this.reportForm.value;
+    this.adminService.downloadConsolidatedPdf(startDate, endDate, workerType || null).subscribe(blob => {
       this.triggerDownload(blob, `payroll-report-${this.dateForFilename(startDate)}-to-${this.dateForFilename(endDate)}.pdf`);
     });
   }
 
   downloadExcel(): void {
     if (!this.consolidatedReport() || this.reportForm.invalid) return;
-    const { startDate, endDate } = this.reportForm.value;
-    this.adminService.downloadConsolidatedExcel(startDate, endDate).subscribe(blob => {
+    const { startDate, endDate, workerType } = this.reportForm.value;
+    this.adminService.downloadConsolidatedExcel(startDate, endDate, workerType || null).subscribe(blob => {
       this.triggerDownload(blob, `payroll-report-${this.dateForFilename(startDate)}-to-${this.dateForFilename(endDate)}.xlsx`);
     });
   }

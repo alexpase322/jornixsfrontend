@@ -1,22 +1,25 @@
-<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-  <div class="bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full text-white">
-    <h3 class="text-xl font-bold mb-4">Correct Time Record</h3>
-    <form [formGroup]="correctionForm" (ngSubmit)="onSave()">
+<div class="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Correct time record">
+  <div class="absolute inset-0 animate-fade-in bg-ink-950/80 backdrop-blur-sm" (click)="close.emit()" aria-hidden="true"></div>
+
+  <div class="relative w-full max-w-sm animate-scale-in rounded-t-2xl border border-white/10 bg-ink-800 p-6 text-white shadow-float sm:rounded-2xl">
+    <h3 class="text-lg font-semibold tracking-tight">Correct time record</h3>
+    <p class="mt-1 text-sm text-mist-400">The change is saved to the worker's timesheet.</p>
+    <form [formGroup]="correctionForm" (ngSubmit)="onSave()" class="mt-5">
       <div class="space-y-4">
         <div>
-          <label class="block text-gray-300 text-sm font-bold mb-2">Event Type</label>
-          <select formControlName="eventType" class="form-input">
+          <label for="correction-event" class="ui-label">Event type</label>
+          <select id="correction-event" formControlName="eventType" class="form-input">
             <option *ngFor="let opt of eventTypeOptions" [value]="opt.value">{{ opt.label }}</option>
           </select>
         </div>
         <div>
-          <label class="block text-gray-300 text-sm font-bold mb-2">Date and Time</label>
-          <input formControlName="timestamp" type="datetime-local" class="form-input">
+          <label for="correction-time" class="ui-label">Date and time</label>
+          <input id="correction-time" formControlName="timestamp" type="datetime-local" class="form-input">
         </div>
       </div>
-      <div class="flex items-center gap-4 mt-6">
-        <button type="button" (click)="close.emit()" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded w-full">Cancel</button>
-        <button type="submit" [disabled]="correctionForm.invalid" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded w-full disabled:bg-gray-500">Save</button>
+      <div class="mt-6 grid grid-cols-2 gap-3">
+        <button type="button" (click)="close.emit()" class="ui-btn ui-btn-secondary">Cancel</button>
+        <button type="submit" [disabled]="correctionForm.invalid" class="ui-btn ui-btn-primary">Save</button>
       </div>
     </form>
   </div>
