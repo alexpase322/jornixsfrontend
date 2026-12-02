@@ -1,0 +1,372 @@
+/*
+ * Public landing page. Colors, fonts and keyframes come from tailwind.config.js;
+ * this file holds what utilities cannot express: backdrops, the hero parallax,
+ * scroll-reveal timing and the few reusable controls of the page.
+ */
+
+:host {
+  display: block;
+}
+
+/* In-page links stop below the fixed navigation bar */
+section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+.balance {
+  text-wrap: balance;
+}
+
+.pretty {
+  text-wrap: pretty;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ backdrops */
+
+/* Fine film grain over the whole page so the flat navy does not look sterile */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Hairline grid that fades out toward the edges of the hero */
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(to right, rgba(180, 190, 211, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(180, 190, 211, 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 75% 65% at 60% 35%, #000 20%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 60% 35%, #000 20%, transparent 78%);
+}
+
+/* One light source, top right: every shadow on the page falls away from it */
+.hero-light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 55% 50% at 82% 8%, rgba(107, 147, 247, 0.22), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 8% 90%, rgba(46, 64, 104, 0.35), transparent 70%);
+}
+
+.section-light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse 60% 55% at 50% 0%, rgba(107, 147, 247, 0.1), transparent 70%);
+}
+
+/* ------------------------------------------------------------------ controls */
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 60;
+  border-radius: 0.5rem;
+  background: #f5f7fb;
+  color: #060a14;
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+  transition: top 0.2s ease-out;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.btn-primary,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease-out,
+    border-color 0.2s ease-out, box-shadow 0.2s ease-out, color 0.2s ease-out;
+}
+
+.btn-primary {
+  background: #f5f7fb;
+  color: #060a14;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 12px 32px -14px rgba(134, 169, 255, 0.7);
+}
+
+.btn-primary:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 18px 40px -14px rgba(134, 169, 255, 0.85);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.04);
+  color: #e8ecf5;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active,
+.btn-secondary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: wait;
+  transform: none;
+}
+
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.focus-ring:focus-visible {
+  outline: 2px solid #86a9ff;
+  outline-offset: 3px;
+}
+
+.nav-item {
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #b4bed3;
+  transition: color 0.2s ease-out, background-color 0.2s ease-out;
+}
+
+.nav-item:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #a8c2ff;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 1.5rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* Raised surface used by every product illustration */
+.panel {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, rgba(23, 35, 63, 0.96), rgba(16, 25, 48, 0.96));
+}
+
+.lift {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease-out, background-color 0.3s ease-out;
+}
+
+.lift:hover {
+  transform: translateY(-4px);
+  border-color: rgba(168, 194, 255, 0.28);
+}
+
+/* ------------------------------------------------------------------ scroll reveal */
+
+/* The directive adds .is-visible when the element enters the viewport.
+   --d staggers siblings: class="[--d:120ms]" */
+[appAnimateOnScroll] {
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--d, 0ms);
+}
+
+[appAnimateOnScroll].is-visible {
+  transform: none;
+}
+
+/* ------------------------------------------------------------------ hero stage */
+
+@keyframes row-scan {
+  0%, 18% { opacity: 0; }
+  24%, 40% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes ping-soft {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+.stage {
+  --px: 0;
+  --py: 0;
+}
+
+/* Each layer follows the pointer by its own depth, in pixels */
+.layer {
+  transform: translate3d(calc(var(--px) * var(--depth, 10) * 1px), calc(var(--py) * var(--depth, 10) * 1px), 0);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+/* A soft highlight passes over the payroll rows one after another, as if being calculated */
+.scan-row {
+  position: relative;
+}
+
+.scan-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 -0.5rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(90deg, rgba(134, 169, 255, 0), rgba(134, 169, 255, 0.12), rgba(134, 169, 255, 0));
+  opacity: 0;
+  animation: row-scan 6s ease-in-out infinite;
+  animation-delay: calc(var(--row, 0) * 0.9s);
+  pointer-events: none;
+}
+
+.activity-item {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  transition: opacity 0.45s ease-out, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.activity-item.is-current {
+  opacity: 1;
+  transform: none;
+}
+
+/* ------------------------------------------------------------------ geofence illustration */
+
+.geofence-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid rgba(134, 169, 255, 0.55);
+  animation: ping-soft 2.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.geofence-ring.delay {
+  animation-delay: 1.4s;
+}
+
+/* ------------------------------------------------------------------ paper forms */
+
+.paper {
+  background: #f6f3ec;
+  color: #22283a;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 30%);
+}
+
+.paper-stack .sheet {
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.paper-stack .sheet-back {
+  transform: translate3d(-22px, 14px, 0) rotate(-6deg);
+}
+
+.paper-stack .sheet-mid {
+  transform: translate3d(18px, 6px, 0) rotate(4deg);
+}
+
+.paper-stack:hover .sheet-back,
+.is-visible .paper-stack .sheet-back {
+  transform: translate3d(-40px, 20px, 0) rotate(-9deg);
+}
+
+.paper-stack:hover .sheet-mid,
+.is-visible .paper-stack .sheet-mid {
+  transform: translate3d(36px, 10px, 0) rotate(6.5deg);
+}
+
+/* ------------------------------------------------------------------ how it works */
+
+.step-line {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.25s;
+}
+
+.is-visible .step-line {
+  transform: scaleX(1);
+}
+
+/* ------------------------------------------------------------------ FAQ */
+
+.faq-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.faq-body.is-open {
+  grid-template-rows: 1fr;
+}
+
+.faq-body > div {
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------------ reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  [appAnimateOnScroll] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .layer,
+  .lift,
+  .btn-primary,
+  .btn-secondary,
+  .faq-body,
+  .paper-stack .sheet,
+  .activity-item {
+    transition: none;
+  }
+
+  .step-line {
+    transform: scaleX(1);
+    transition: none;
+  }
+
+  .scan-row::before,
+  .geofence-ring {
+    animation: none;
+  }
+
+  .animate-float-a,
+  .animate-float-b,
+  .animate-rise-in,
+  .animate-ping {
+    animation: none;
+  }
+}

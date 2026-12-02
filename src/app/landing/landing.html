@@ -1,290 +1,698 @@
-<div class="bg-gray-900 text-white font-sans">
-  <header class="sticky top-0 bg-gray-900/80 backdrop-blur-sm z-50 border-b border-gray-800">
-    <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
-      <a href="/home" class="flex items-center space-x-3">
-        <img src="../../assets/Logo2.jpeg" alt="Jornixs Logo" class="w-12 h-12 object-cover rounded-md">
-        <span class="text-2xl font-bold">Jornixs</span>
+<div class="relative min-h-dvh overflow-x-clip bg-ink-900 font-sans text-mist-300 antialiased selection:bg-accent-500/30 selection:text-white">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ============================================================ Navigation -->
+  <header class="fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300"
+          [ngClass]="scrolled() || mobileNavOpen() ? 'border-white/10 bg-ink-950/85 backdrop-blur-md' : 'border-transparent'">
+    <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8" aria-label="Main">
+      <a routerLink="/" class="focus-ring flex items-center gap-3 rounded-lg" aria-label="Jornixs home">
+        <span class="block h-9 w-9 overflow-hidden rounded-[10px] ring-1 ring-white/15">
+          <img src="assets/Logo2.jpeg" alt="" width="36" height="36" class="h-full w-full scale-[1.32] object-cover">
+        </span>
+        <span class="text-lg font-semibold tracking-tight text-white">Jornixs</span>
       </a>
-      <a routerLink="/login" class="bg-violet-600 hover:bg-violet-700 text-white font-bold py-2 px-5 rounded-lg transition-colors duration-300">
-        Log in
-      </a>
+
+      <div class="hidden items-center gap-1 md:flex">
+        <a *ngFor="let link of navLinks" [href]="'#' + link.id" (click)="scrollToSection(link.id, $event)" class="nav-item focus-ring">{{ link.label }}</a>
+      </div>
+
+      <div class="hidden items-center gap-2 md:flex">
+        <a routerLink="/login" class="nav-item focus-ring">Log in</a>
+        <a href="#pricing" (click)="scrollToSection('pricing', $event)" class="btn-primary">Start free trial</a>
+      </div>
+
+      <button type="button" class="focus-ring inline-flex h-11 w-11 items-center justify-center rounded-lg text-mist-100 hover:bg-white/10 md:hidden"
+              (click)="mobileNavOpen.set(!mobileNavOpen())" [attr.aria-expanded]="mobileNavOpen()" aria-controls="mobile-nav" aria-label="Menu">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path *ngIf="!mobileNavOpen()" stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          <path *ngIf="mobileNavOpen()" stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
     </nav>
+
+    <div *ngIf="mobileNavOpen()" id="mobile-nav" class="border-t border-white/10 px-5 pb-5 pt-2 md:hidden">
+      <a *ngFor="let link of navLinks" [href]="'#' + link.id" (click)="scrollToSection(link.id, $event)"
+         class="focus-ring block rounded-lg px-3 py-3 text-base font-medium text-mist-100 hover:bg-white/5">{{ link.label }}</a>
+      <div class="mt-3 grid grid-cols-2 gap-3">
+        <a routerLink="/login" class="btn-secondary">Log in</a>
+        <a href="#pricing" (click)="scrollToSection('pricing', $event)" class="btn-primary">Start free trial</a>
+      </div>
+    </div>
   </header>
 
-  <main class="relative isolate overflow-hidden bg-gray-900">
-    <div class="absolute inset-0 -z-10 animate-gradient bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900"></div>
+  <main id="main" class="relative z-10">
 
-    <div class="container mx-auto px-6 pt-24 pb-20 text-center">
-      
-      <div appAnimateOnScroll>
-        <h1 class="text-5xl md:text-7xl font-extrabold leading-tight tracking-tight animate-fade-in-up">
-            Always on time. <br />
-          <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-purple-500">
-            Always in control.
-          </span>
-        </h1>
-        <p class="mt-6 text-lg md:text-xl text-gray-400 max-w-3xl mx-auto animate-fade-in-up animation-delay-200">
-          Workforce time tracking and payroll software for 1099-NEC workers and small teams in the United States. Geofenced clock-in, automatic overtime, and weekly timesheet approvals.
-        </p>
-        <div class="mt-10 animate-fade-in-up animation-delay-400">
-          <button (click)="scrollToPlans(plansSection)" class="bg-violet-600 hover:bg-violet-700 text-white font-extrabold py-4 px-10 rounded-full text-lg transition-transform transform hover:scale-105 cursor-pointer shadow-lg shadow-violet-500/20">
-            See Plans and Prices
-          </button>
-        </div>
-      </div>
+    <!-- ============================================================ Hero -->
+    <section class="relative isolate overflow-hidden pb-20 pt-28 sm:pb-28 sm:pt-36">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-light" aria-hidden="true"></div>
 
-      <div appAnimateOnScroll class="mt-16 animate-fade-in-up animation-delay-600">
-        <div class="relative mx-auto max-w-5xl">
-          <div class="absolute -inset-2 rounded-xl bg-gradient-to-tr from-violet-600 to-purple-600 opacity-20 blur-3xl"></div>
-          <img src="../../assets/dash.png"
-               alt="Jornixs admin dashboard showing weekly hours, payroll totals and pending timesheet approvals"
-               loading="lazy"
-               width="1200"
-               height="675"
-               class="relative rounded-xl shadow-2xl ring-1 ring-white/10"
-               style="transform: perspective(1500px) rotateX(7deg) rotateY(-3deg) rotateZ(1deg);">
-        </div>
-      </div>
-      
-      <div appAnimateOnScroll class="mt-20 animate-fade-in-up animation-delay-800">
-        <p class="text-gray-500 font-semibold">Trusted by leading companies in the industry</p>
-        <div class="mt-6 flex justify-center items-center gap-x-8 opacity-60">
-          <p class="font-bold text-lg">APV Business Solutions</p>
-          <p class="font-bold text-lg">APV Cleaning Services</p>
-        </div>
-      </div>
-    </div>
-  </main>
+      <div class="mx-auto grid max-w-7xl items-center gap-16 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-12">
+        <div>
+          <p class="eyebrow animate-rise-in">Always on time. Always in control.</p>
+          <h1 class="balance mt-5 animate-rise-in text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.03em] text-white [animation-delay:80ms] sm:text-6xl">
+            From clock-&#8288;in to <span class="font-serif font-normal italic tracking-normal text-accent-300">pay stub</span>, in one place.
+          </h1>
+          <p class="pretty mt-6 max-w-xl animate-rise-in text-lg leading-relaxed text-mist-300 [animation-delay:160ms]">
+            Jornixs tracks your team's hours with geofenced clock-in, calculates overtime and payroll taxes, and fills in the IRS forms.
+            For 1099 contractors and W-&#8288;2 employees, built for small businesses in the United States.
+          </p>
 
-  <section class="py-20 bg-gray-800/50" appAnimateOnScroll>
-    <div class="container mx-auto px-6 text-center">
-        <h2 class="text-4xl font-bold mb-12">Everything you need in one place</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div class="p-8">
-            <div class="text-violet-400 mb-4">
-              <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <div class="mt-9 flex animate-rise-in flex-wrap items-center gap-x-6 gap-y-4 [animation-delay:240ms]">
+            <button type="button" (click)="scrollToPlans(plansSection)" class="btn-primary">
+              Start 14-day trial
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+            </button>
+            <a href="#how-it-works" (click)="scrollToSection('how-it-works', $event)"
+               class="focus-ring rounded-md text-[0.9375rem] font-medium text-mist-100 underline decoration-white/25 underline-offset-[6px] transition-colors hover:text-white hover:decoration-accent-300">
+              See how it works
+            </a>
+          </div>
+
+          <ul class="mt-10 flex animate-rise-in flex-wrap gap-x-7 gap-y-3 text-sm text-mist-400 [animation-delay:320ms]">
+            <li class="flex items-center gap-2">
+              <svg class="h-4 w-4 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+              No charge today
+            </li>
+            <li class="flex items-center gap-2">
+              <svg class="h-4 w-4 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+              Cancel anytime
+            </li>
+            <li class="flex items-center gap-2">
+              <svg class="h-4 w-4 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+              Works on any phone
+            </li>
+          </ul>
+        </div>
+
+        <!-- Product illustration: floating payroll table, live clock-in card and a filled Form 941 -->
+        <div #heroStage class="stage relative mx-auto w-full max-w-[36rem] animate-rise-in pb-6 pt-24 [animation-delay:200ms] sm:pb-32 lg:max-w-none"
+             role="img" aria-label="Illustration of Jornixs: a payroll run listing hours, gross pay and net pay for three employees, a notification that a worker clocked in inside the geofence, and Form 941 filled in and ready to print.">
+          <div aria-hidden="true">
+
+            <!-- Payroll table -->
+            <div class="layer [--depth:8]">
+              <div class="panel rounded-2xl shadow-float">
+                <div class="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
+                  <div>
+                    <p class="text-xs font-medium uppercase tracking-[0.14em] text-mist-500">Payroll run</p>
+                    <p class="mt-1 whitespace-nowrap text-sm font-semibold text-white sm:text-[0.9375rem]">Nov 16 – Nov 22, 2026</p>
+                  </div>
+                  <span class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-emerald-400/10 px-2.5 py-1 text-xs font-medium text-emerald-300 ring-1 ring-inset ring-emerald-400/25">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                    Ready to finalize
+                  </span>
+                </div>
+
+                <div class="px-5 pb-2 pt-3">
+                  <div class="tabular grid grid-cols-[minmax(0,1fr)_3.5rem_5.5rem] gap-x-3 pb-2 text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-mist-500 sm:grid-cols-[minmax(0,1fr)_4rem_5.5rem_5.5rem]">
+                    <span>Employee</span>
+                    <span class="text-right">Hours</span>
+                    <span class="hidden text-right sm:block">Gross</span>
+                    <span class="text-right">Net pay</span>
+                  </div>
+                  <div *ngFor="let row of payrollRows; let i = index"
+                       class="scan-row tabular grid grid-cols-[minmax(0,1fr)_3.5rem_5.5rem] items-center gap-x-3 border-t border-white/[0.06] py-3 text-sm sm:grid-cols-[minmax(0,1fr)_4rem_5.5rem_5.5rem]"
+                       [style.--row]="i">
+                    <span class="flex min-w-0 items-center gap-3">
+                      <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink-600 text-[0.6875rem] font-semibold text-mist-100">{{ row.initials }}</span>
+                      <span class="truncate font-medium text-mist-100">{{ row.name }}</span>
+                    </span>
+                    <span class="text-right font-mono text-mist-300">{{ row.hours }}</span>
+                    <span class="hidden text-right font-mono text-mist-300 sm:block">{{ row.gross }}</span>
+                    <span class="text-right font-mono font-medium text-white">{{ row.net }}</span>
+                  </div>
+                </div>
+
+                <div class="flex gap-10 rounded-b-2xl border-t border-white/10 bg-ink-950/40 px-5 py-4">
+                  <div>
+                    <p class="text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-mist-500">Net pay</p>
+                    <p class="tabular mt-1 font-mono text-lg font-medium text-emerald-300">$2,389.09</p>
+                  </div>
+                  <div>
+                    <p class="text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-mist-500">IRS deposit</p>
+                    <p class="tabular mt-1 font-mono text-lg font-medium text-white">$506.70</p>
+                  </div>
+                </div>
+              </div>
             </div>
-            <h3 class="text-xl font-bold">Accurate Time Tracking</h3>
-            <p class="text-gray-400 mt-2">Record arrivals, departures, and lunches with a single click. Our geolocation validation ensures that hours are clocked in from the workplace.</p>
-          </div>
-          <div class="p-8">
-            <div class="text-violet-400 mb-4">
-              <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V7a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+
+            <!-- Live clock-in card -->
+            <div class="layer absolute left-0 top-0 w-[19rem] max-w-full [--depth:24] sm:left-6">
+              <div class="animate-float-a rounded-xl border border-white/10 bg-ink-700/95 p-3.5 shadow-float backdrop-blur">
+                <div class="flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-mist-400">
+                  <span class="relative flex h-2 w-2">
+                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
+                    <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
+                  </span>
+                  Live on site
+                </div>
+                <div class="relative mt-3 h-[3.25rem]">
+                  <div *ngFor="let item of activity; let i = index" class="activity-item flex items-center gap-3" [class.is-current]="activityIndex() === i">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-500/20 text-xs font-semibold text-accent-200 ring-1 ring-inset ring-accent-400/30">{{ item.initials }}</span>
+                    <span class="min-w-0">
+                      <span class="block truncate text-sm text-mist-100"><span class="font-semibold text-white">{{ item.name }}</span> {{ item.action }} · <span class="font-mono text-[0.8125rem]">{{ item.time }}</span></span>
+                      <span class="mt-0.5 block truncate text-xs text-mist-400">{{ item.place }}</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
-            <h3 class="text-xl font-bold">Smart Payroll Reports</h3>
-            <p class="text-gray-400 mt-2">Automatically calculates regular and overtime hours (at 1.5x) each week. Generates consolidated or detailed reports and exports them to PDF and Excel..</p>
-          </div>
-          <div class="p-8">
-            <div class="text-violet-400 mb-4">
-              <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+
+            <!-- Filled Form 941 -->
+            <div class="layer absolute bottom-0 right-4 hidden w-[14.5rem] [--depth:32] sm:block lg:-right-3">
+              <div class="rotate-[2.5deg]">
+              <div class="paper animate-float-b rounded-lg p-4 shadow-paper">
+                <div class="flex items-baseline justify-between border-b border-paper-line pb-2">
+                  <p class="font-serif text-xl leading-none text-paper-ink">Form 941</p>
+                  <p class="font-mono text-[0.625rem] uppercase tracking-wider text-paper-ink/60">Q4 2026</p>
+                </div>
+                <dl class="tabular mt-3 space-y-2 font-mono text-[0.6875rem] text-paper-ink/80">
+                  <div class="flex justify-between gap-3 border-b border-dashed border-paper-line pb-1.5"><dt>2 Wages</dt><dd class="font-medium text-paper-ink">5,480.00</dd></div>
+                  <div class="flex justify-between gap-3 border-b border-dashed border-paper-line pb-1.5"><dt>3 Income tax withheld</dt><dd class="font-medium text-paper-ink">190.24</dd></div>
+                  <div class="flex justify-between gap-3"><dt>12 Total taxes</dt><dd class="font-medium text-paper-ink">1,028.69</dd></div>
+                </dl>
+                <p class="mt-3 inline-flex items-center gap-1.5 rounded bg-paper-ink px-2 py-1 text-[0.625rem] font-medium uppercase tracking-wider text-paper">
+                  <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                  Filled in · ready to print
+                </p>
+              </div>
+              </div>
             </div>
-            <h3 class="text-xl font-bold">Approval Flow</h3>
-            <p class="text-gray-400 mt-2">Workers submit their weekly timesheets for managers to approve or reject, maintaining complete control over payroll.</p>
+
           </div>
         </div>
       </div>
-  </section>
-  
-  <section class="py-20" appAnimateOnScroll>
-    <div class="container mx-auto px-6 text-center">
-        <h2 class="text-4xl font-bold mb-4">Getting Started is Easy</h2>
-        <p class="text-gray-400 mb-16">In just 3 steps, your company will be ready to optimize its time.</p>
-        <div class="relative grid grid-cols-1 md:grid-cols-3 gap-12">
-          <div class="absolute top-1/2 left-0 w-full h-0.5 bg-gray-700 hidden md:block" style="transform: translateY(-50%);"></div>
-          <div class="relative bg-gray-900 p-8 rounded-lg border border-gray-700">
-            <div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-violet-600 text-white w-12 h-12 rounded-full flex items-center justify-center font-bold text-xl">1</div>
-            <h3 class="text-xl font-bold mt-8">Choose your Plan</h3>
-            <p class="text-gray-400 mt-2">Select the subscription that best suits the size of your team and sign up in minutes.</p>
-          </div>
-          <div class="relative bg-gray-900 p-8 rounded-lg border border-gray-700">
-            <div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-violet-600 text-white w-12 h-12 rounded-full flex items-center justify-center font-bold text-xl">2</div>
-            <h3 class="text-xl font-bold mt-8">Invite your team</h3>
-            <p class="text-gray-400 mt-2">Add your employees with a single click. They will receive a link to securely complete their profile.</p>
-          </div>
-          <div class="relative bg-gray-900 p-8 rounded-lg border border-gray-700">
-            <div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-violet-600 text-white w-12 h-12 rounded-full flex items-center justify-center font-bold text-xl">3</div>
-            <h3 class="text-xl font-bold mt-8">Manage and Report</h3>
-            <p class="text-gray-400 mt-2">Your employees clock in and out, and you approve their hours. Generate accurate payroll reports whenever you need them.</p>
-          </div>
+
+      <!-- Who uses it -->
+      <div class="mx-auto mt-20 max-w-7xl px-5 sm:mt-24 sm:px-8">
+        <div class="flex flex-col gap-4 border-t border-white/10 pt-8 text-sm text-mist-500 sm:flex-row sm:items-center sm:gap-10">
+          <p class="shrink-0">Trusted by teams at</p>
+          <ul class="flex flex-wrap gap-x-10 gap-y-2 text-base font-medium tracking-tight text-mist-300">
+            <li>APV Business Solutions</li>
+            <li>APV Cleaning Services</li>
+          </ul>
         </div>
       </div>
-  </section>
+    </section>
 
-  <section class="py-20 bg-gray-800/50" appAnimateOnScroll>
-    <div class="container mx-auto px-6 text-center">
-      <h2 class="text-4xl font-bold mb-4">Trusted by Innovative Companies</h2>
-      <p class="text-gray-400 mb-16 max-w-2xl mx-auto">See why industry leaders choose Jornixs to optimize their workforce management.</p>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <article class="bg-gray-900 p-8 rounded-lg border border-gray-700">
-          <blockquote class="text-gray-300 italic">"Jornixs transformed our payroll. What used to take us days now takes minutes. The overtime calculation is flawless."</blockquote>
-          <footer class="mt-6"><p class="font-bold text-white">Ana García</p><p class="text-sm text-gray-500">Human Resources Manager, Construction Company</p></footer>
-        </article>
-        <article class="bg-gray-900 p-8 rounded-lg border border-gray-700">
-          <blockquote class="text-gray-300 italic">"The best part is geolocation validation. Now I can be sure that time records are accurate and reliable."</blockquote>
-          <footer class="mt-6"><p class="font-bold text-white">Carlos Mendoza</p><p class="text-sm text-gray-500">Construction Manager, Investments</p></footer>
-        </article>
-        <article class="bg-gray-900 p-8 rounded-lg border border-gray-700">
-          <blockquote class="text-gray-300 italic">"Easy for my employees to use and powerful for me. The detailed reports have saved me countless hours in preparing payments."</blockquote>
-          <footer class="mt-6"><p class="font-bold text-white">Sofia Rojas</p><p class="text-sm text-gray-500">Owner, Sabor Local Restaurant</p></footer>
-        </article>
-      </div>
-    </div>
-  </section>
+    <!-- ============================================================ Product -->
+    <section id="product" class="relative py-24 sm:py-32">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8">
+        <div class="max-w-3xl" appAnimateOnScroll>
+          <p class="eyebrow">The product</p>
+          <h2 class="balance mt-5 text-4xl font-semibold leading-[1.08] tracking-[-0.025em] text-white sm:text-5xl">
+            Everything between the first punch and the last <span class="font-serif font-normal italic tracking-normal text-accent-300">tax form</span>.
+          </h2>
+          <p class="pretty mt-5 text-lg leading-relaxed text-mist-400">
+            Four jobs your back office does every week, handled in one system that your workers use from their phone.
+          </p>
+        </div>
 
-  <section #plansSection class="py-20 bg-gray-50" id="pricing">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-      <div class="text-center">
-        <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">
-          Plans designed to grow with you
-        </h2>
-        <p class="mt-4 text-xl text-gray-600">
-          Choose the plan that best suits the size of your team.
-        </p>
-      </div>
-
-      <div class="mt-8 flex justify-center items-center space-x-4">
-        <span class="text-base font-medium" [class.text-gray-900]="!isAnnual" [class.text-gray-500]="isAnnual">Monthly</span>
-        
-        <button (click)="toggleBilling()" 
-                class="relative inline-flex flex-shrink-0 h-6 w-11 border-2 border-transparent rounded-full cursor-pointer transition-colors ease-in-out duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                [class.bg-indigo-600]="isAnnual" 
-                [class.bg-gray-200]="!isAnnual">
-          <span aria-hidden="true" 
-                class="pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transform ring-0 transition ease-in-out duration-200"
-                [class.translate-x-5]="isAnnual" 
-                [class.translate-x-0]="!isAnnual">
-          </span>
-        </button>
-
-        <span class="text-base font-medium" [class.text-gray-900]="isAnnual" [class.text-gray-500]="!isAnnual">
-          Annual <span class="text-green-600 text-xs font-bold">(Save 2 months)</span>
-        </span>
-      </div>
-
-      <div class="mt-12 space-y-4 sm:mt-16 sm:space-y-0 sm:grid sm:grid-cols-3 sm:gap-6 lg:max-w-4xl lg:mx-auto xl:max-w-none xl:mx-0">
-        
-        <article *ngFor="let plan of plans" class="border border-gray-200 rounded-lg shadow-sm divide-y divide-gray-200 bg-white flex flex-col hover:shadow-lg transition-shadow duration-300">
-          <div class="p-6 flex-1">
-            <h3 class="text-xl font-bold text-gray-900">{{ plan.name }}</h3>
-            <p class="mt-2 text-sm text-gray-500">Up to {{ plan.workers }} workers</p>
-            
-            <p class="mt-8">
-              <span class="text-4xl font-extrabold text-gray-900">
-                ${{ isAnnual ? plan.price.yearly : plan.price.monthly }}
-              </span>
-              <span class="text-base font-medium text-gray-500">
-                /{{ isAnnual ? 'year' : 'month' }}
-              </span>
+        <!-- 01 Time tracking -->
+        <div class="mt-20 grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <div appAnimateOnScroll>
+            <p class="font-mono text-sm text-accent-300">01 · Time tracking</p>
+            <h3 class="balance mt-4 text-3xl font-semibold leading-tight tracking-[-0.02em] text-white">Hours you can trust, because they were recorded on site.</h3>
+            <p class="pretty mt-4 max-w-xl text-[1.0625rem] leading-relaxed text-mist-400">
+              Workers clock in, take lunch and clock out from their phone. Jornixs checks their location against the workplace you set, so every punch comes from the job site.
             </p>
-
-            <ul role="list" class="mt-6 space-y-4">
-              <li *ngFor="let feature of plan.features" class="flex items-start">
-                <svg class="flex-shrink-0 h-5 w-5 text-green-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                </svg>
-                <span class="ml-3 text-sm text-gray-700">{{ feature }}</span>
-              </li>
+            <ul class="mt-6 space-y-3 text-[0.9375rem] text-mist-300">
+              <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>A geofence radius for each workplace</li>
+              <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>Lunch breaks tracked apart from working time</li>
+              <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>Missed punches corrected by an administrator before approval</li>
             </ul>
           </div>
-          
-          <div class="p-6 bg-gray-50 rounded-b-lg">
-            <button (click)="buyPlan(isAnnual ? plan.stripePriceId.yearly : plan.stripePriceId.monthly)"
-                    [disabled]="isLoading"
-                    class="w-full bg-indigo-600 border border-transparent rounded-md py-3 text-sm font-semibold text-white text-center hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-wait">
-              {{ isLoading ? 'Processing...' : 'Start 14-day trial' }}
-            </button>
-            <p class="mt-2 text-xs text-center text-gray-500">
-              No charge today. Cancel anytime.
+
+          <div class="[--d:120ms]" appAnimateOnScroll aria-hidden="true">
+            <div class="panel lift relative overflow-hidden rounded-2xl p-6 shadow-panel sm:p-8">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <p class="text-xs font-medium uppercase tracking-[0.14em] text-mist-500">Current status</p>
+                  <p class="mt-2 text-2xl font-semibold tracking-tight text-white">Working</p>
+                  <p class="mt-1 font-mono text-sm text-mist-400">since 8:02 AM · 3 h 41 min</p>
+                </div>
+                <div class="relative flex h-24 w-24 shrink-0 items-center justify-center">
+                  <span class="geofence-ring"></span>
+                  <span class="geofence-ring delay"></span>
+                  <span class="absolute inset-3 rounded-full border border-dashed border-accent-400/50"></span>
+                  <span class="relative flex h-10 w-10 items-center justify-center rounded-full bg-accent-500 text-ink-950">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
+                  </span>
+                </div>
+              </div>
+              <p class="mt-5 inline-flex items-center gap-2 rounded-md bg-emerald-400/10 px-2.5 py-1 text-xs font-medium text-emerald-300 ring-1 ring-inset ring-emerald-400/25">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                Inside geofence · Brickell office · 150 m radius
+              </p>
+              <div class="mt-6 grid grid-cols-2 gap-3 text-sm font-semibold sm:grid-cols-4">
+                <span class="rounded-lg border border-white/10 px-3 py-2.5 text-center text-mist-500">Clock in</span>
+                <span class="rounded-lg bg-amber-300 px-3 py-2.5 text-center text-ink-950">Start lunch</span>
+                <span class="rounded-lg border border-white/10 px-3 py-2.5 text-center text-mist-500">End lunch</span>
+                <span class="rounded-lg bg-mist-50 px-3 py-2.5 text-center text-ink-950">Clock out</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 02 Approvals -->
+        <div class="mt-24 grid items-center gap-12 sm:mt-32 lg:grid-cols-2 lg:gap-20">
+          <div class="lg:order-2" appAnimateOnScroll>
+            <p class="font-mono text-sm text-accent-300">02 · Approvals and overtime</p>
+            <h3 class="balance mt-4 text-3xl font-semibold leading-tight tracking-[-0.02em] text-white">A weekly sign-off before a single dollar is calculated.</h3>
+            <p class="pretty mt-4 max-w-xl text-[1.0625rem] leading-relaxed text-mist-400">
+              At the end of the week each worker submits their timesheet. You approve it, or send it back with a reason. Hours over 40 in a week count as overtime at 1.5 times the rate, automatically.
             </p>
+            <ul class="mt-6 space-y-3 text-[0.9375rem] text-mist-300">
+              <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>Approved weeks are locked against later edits</li>
+              <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>Regular and overtime hours separated for every week</li>
+              <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>Consolidated and per-worker reports in PDF and Excel</li>
+            </ul>
           </div>
-        </article>
 
-      </div>
-    </div>
-  </section>
-
-  <section class="py-20 bg-gray-800/50" appAnimateOnScroll>
-    <div class="container mx-auto px-6 max-w-4xl">
-      <h2 class="text-4xl font-bold text-center mb-12">Frequently Asked Questions</h2>
-      <div class="space-y-4">
-        <div>
-          <button (click)="toggleFaq(0)" class="w-full text-left flex justify-between items-center p-4 bg-gray-800 hover:bg-gray-700 rounded-lg text-lg font-semibold transition-colors">
-            <span>Is my information and that of my employees secure?</span>
-            <svg class="w-6 h-6 transition-transform duration-300" [ngClass]="{'rotate-180': openFaq === 0}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-          </button>
-          <div class="transition-all duration-500 ease-in-out overflow-hidden" [ngClass]="openFaq === 0 ? 'max-h-96' : 'max-h-0'">
-            <div class="p-4 text-gray-300">Yes. We use password encryption and follow best security practices to protect all data. Payment information is handled directly by Stripe, one of the most secure processors in the world.</div>
+          <div class="[--d:120ms] lg:order-1" appAnimateOnScroll aria-hidden="true">
+            <div class="panel lift rounded-2xl shadow-panel">
+              <div class="flex items-center justify-between border-b border-white/10 px-5 py-4 sm:px-6">
+                <p class="text-[0.9375rem] font-semibold text-white">Timesheets to review</p>
+                <p class="font-mono text-xs text-mist-500">Week of Nov 16</p>
+              </div>
+              <ul class="divide-y divide-white/[0.06] px-5 sm:px-6">
+                <li *ngFor="let sheet of timesheets" class="flex items-center gap-4 py-4">
+                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ink-600 text-xs font-semibold text-mist-100">{{ sheet.initials }}</span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block truncate text-sm font-medium text-mist-100">{{ sheet.name }}</span>
+                    <span class="mt-0.5 block truncate text-xs text-mist-400"><span class="tabular font-mono">{{ sheet.hours }}</span> · {{ sheet.note }}</span>
+                  </span>
+                  <span class="shrink-0 rounded-md px-2.5 py-1 text-xs font-medium ring-1 ring-inset"
+                        [ngClass]="{
+                          'bg-emerald-400/10 text-emerald-300 ring-emerald-400/25': sheet.status === 'Approved',
+                          'bg-accent-400/10 text-accent-200 ring-accent-400/30': sheet.status === 'Submitted',
+                          'bg-amber-300/10 text-amber-200 ring-amber-300/25': sheet.status === 'Sent back'
+                        }">{{ sheet.status }}</span>
+                </li>
+              </ul>
+              <div class="flex items-center justify-end gap-3 rounded-b-2xl border-t border-white/10 bg-ink-950/40 px-5 py-4 sm:px-6">
+                <span class="rounded-lg border border-white/15 px-3.5 py-2 text-xs font-semibold text-mist-200">Send back</span>
+                <span class="rounded-lg bg-mist-50 px-3.5 py-2 text-xs font-semibold text-ink-950">Approve</span>
+              </div>
+            </div>
           </div>
         </div>
-        <div>
-          <button (click)="toggleFaq(1)" class="w-full text-left flex justify-between items-center p-4 bg-gray-800 hover:bg-gray-700 rounded-lg text-lg font-semibold transition-colors">
-            <span>Can I cancel my subscription at any time?</span>
-            <svg class="w-6 h-6 transition-transform duration-300" [ngClass]="{'rotate-180': openFaq === 1}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-          </button>
-          <div class="transition-all duration-500 ease-in-out overflow-hidden" [ngClass]="openFaq === 1 ? 'max-h-96' : 'max-h-0'">
-            <div class="p-4 text-gray-300">Of course! You can cancel your subscription at any time from your account's billing panel. There are no long-term contracts.</div>
+
+        <!-- 03 W-&#8288;2 payroll -->
+        <div class="mt-24 grid items-center gap-12 sm:mt-32 lg:grid-cols-2 lg:gap-20">
+          <div appAnimateOnScroll>
+            <p class="font-mono text-sm text-accent-300">03 · W-&#8288;2 payroll</p>
+            <h3 class="balance mt-4 text-3xl font-semibold leading-tight tracking-[-0.02em] text-white">Every paycheck calculated, line by line.</h3>
+            <p class="pretty mt-4 max-w-xl text-[1.0625rem] leading-relaxed text-mist-400">
+              Choose the pay period and Jornixs turns the hours into pay stubs: federal income tax from each employee's Form W-&#8288;4, Social Security, Medicare, and your federal and state unemployment taxes.
+            </p>
+            <ul class="mt-6 space-y-3 text-[0.9375rem] text-mist-300">
+              <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>Review everything before you finalize; add a bonus or a deduction</li>
+              <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>Pay stubs with year-to-date totals, for you and for each employee</li>
+              <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>The amount to pay your team and the amount to deposit with the IRS</li>
+            </ul>
+          </div>
+
+          <div class="[--d:120ms]" appAnimateOnScroll aria-hidden="true">
+            <div class="panel lift mx-auto max-w-md rounded-2xl shadow-panel lg:ml-auto lg:mr-0">
+              <div class="flex items-start justify-between gap-4 border-b border-white/10 px-6 py-5">
+                <div>
+                  <p class="text-xs font-medium uppercase tracking-[0.14em] text-mist-500">Earnings statement</p>
+                  <p class="mt-1.5 text-[0.9375rem] font-semibold text-white">Maria Gomez</p>
+                </div>
+                <p class="text-right font-mono text-xs leading-relaxed text-mist-400">Pay date<br><span class="text-mist-100">12/01/2026</span></p>
+              </div>
+              <dl class="tabular px-6 py-2 text-sm">
+                <div *ngFor="let line of payStubLines" class="flex items-baseline justify-between gap-4 border-b border-white/[0.06] py-3 last:border-b-0">
+                  <dt class="text-mist-300">{{ line.label }}</dt>
+                  <dd class="font-mono" [ngClass]="line.deduction ? 'text-mist-400' : 'text-mist-100'">{{ line.amount }}</dd>
+                </div>
+              </dl>
+              <div class="flex items-center justify-between rounded-b-2xl border-t border-white/10 bg-ink-950/40 px-6 py-5">
+                <p class="text-xs font-medium uppercase tracking-[0.14em] text-mist-400">Net pay</p>
+                <p class="tabular font-mono text-2xl font-medium text-emerald-300">$805.24</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 04 Tax forms -->
+        <div class="mt-24 grid items-center gap-12 sm:mt-32 lg:grid-cols-2 lg:gap-20">
+          <div class="lg:order-2" appAnimateOnScroll>
+            <p class="font-mono text-sm text-accent-300">04 · Tax forms</p>
+            <h3 class="balance mt-4 text-3xl font-semibold leading-tight tracking-[-0.02em] text-white">The official IRS forms, already filled in.</h3>
+            <p class="pretty mt-4 max-w-xl text-[1.0625rem] leading-relaxed text-mist-400">
+              The figures of your finalized payrolls go straight into the official PDF, in the right boxes. Open it, review it, print it, sign it and send it.
+            </p>
+            <dl class="mt-7 grid max-w-xl grid-cols-2 gap-x-8 gap-y-5 text-sm">
+              <div class="border-l border-white/15 pl-4"><dt class="font-mono text-base font-medium text-white">W-&#8288;4</dt><dd class="mt-1 text-mist-400">Completed by each employee when they register</dd></div>
+              <div class="border-l border-white/15 pl-4"><dt class="font-mono text-base font-medium text-white">W-&#8288;2</dt><dd class="mt-1 text-mist-400">Employee and employer copies at year end</dd></div>
+              <div class="border-l border-white/15 pl-4"><dt class="font-mono text-base font-medium text-white">941</dt><dd class="mt-1 text-mist-400">Quarterly federal tax return</dd></div>
+              <div class="border-l border-white/15 pl-4"><dt class="font-mono text-base font-medium text-white">940</dt><dd class="mt-1 text-mist-400">Annual federal unemployment return</dd></div>
+            </dl>
+          </div>
+
+          <div class="[--d:120ms] lg:order-1" appAnimateOnScroll aria-hidden="true">
+            <div class="paper-stack relative mx-auto h-[23rem] w-full max-w-sm">
+              <div class="sheet sheet-back paper absolute inset-x-6 top-4 h-[20rem] rounded-lg p-5 shadow-paper">
+                <p class="font-serif text-2xl leading-none text-paper-ink">Form W-&#8288;4</p>
+                <p class="mt-1 text-[0.625rem] uppercase tracking-wider text-paper-ink/60">Employee's Withholding Certificate</p>
+              </div>
+              <div class="sheet sheet-mid paper absolute inset-x-6 top-4 h-[20rem] rounded-lg p-5 shadow-paper">
+                <p class="font-serif text-2xl leading-none text-paper-ink">Form W-&#8288;2</p>
+                <p class="mt-1 text-[0.625rem] uppercase tracking-wider text-paper-ink/60">Wage and Tax Statement</p>
+              </div>
+              <div class="sheet paper absolute inset-x-6 top-4 h-[20rem] rounded-lg p-5 shadow-paper">
+                <div class="flex items-baseline justify-between border-b-2 border-paper-ink pb-2">
+                  <p class="font-serif text-2xl leading-none text-paper-ink">Form 941</p>
+                  <p class="font-mono text-[0.625rem] uppercase tracking-wider text-paper-ink/60">for 2026 · Quarter 4</p>
+                </div>
+                <p class="mt-2 text-[0.625rem] uppercase tracking-wider text-paper-ink/60">Employer's Quarterly Federal Tax Return</p>
+                <dl class="tabular mt-4 space-y-2.5 font-mono text-xs text-paper-ink/80">
+                  <div class="flex items-end justify-between gap-3"><dt>1 Number of employees</dt><dd class="min-w-[5.5rem] border border-paper-line bg-white/70 px-2 py-1 text-right font-medium text-paper-ink">3</dd></div>
+                  <div class="flex items-end justify-between gap-3"><dt>2 Wages, tips, other comp.</dt><dd class="min-w-[5.5rem] border border-paper-line bg-white/70 px-2 py-1 text-right font-medium text-paper-ink">5,480.00</dd></div>
+                  <div class="flex items-end justify-between gap-3"><dt>3 Income tax withheld</dt><dd class="min-w-[5.5rem] border border-paper-line bg-white/70 px-2 py-1 text-right font-medium text-paper-ink">190.24</dd></div>
+                  <div class="flex items-end justify-between gap-3"><dt>5e Soc. sec. + Medicare</dt><dd class="min-w-[5.5rem] border border-paper-line bg-white/70 px-2 py-1 text-right font-medium text-paper-ink">838.44</dd></div>
+                  <div class="flex items-end justify-between gap-3 border-t border-paper-ink/40 pt-2.5"><dt class="font-medium text-paper-ink">12 Total taxes</dt><dd class="min-w-[5.5rem] border border-paper-ink bg-white px-2 py-1 text-right font-medium text-paper-ink">1,028.69</dd></div>
+                </dl>
+                <p class="absolute bottom-4 left-5 inline-flex items-center gap-1.5 rounded bg-paper-ink px-2 py-1 text-[0.625rem] font-medium uppercase tracking-wider text-paper">
+                  <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                  Ready to print
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <footer class="bg-gray-900 border-t border-gray-800">
-    <div class="container mx-auto px-6 py-8 text-center text-gray-500">
-      <p>&copy; 2025 Jornixs. All rights reserved by APV Business Solutions LLC.</p>
+    <!-- ============================================================ Also included -->
+    <section class="relative border-y border-white/10 bg-ink-950/50 py-24 sm:py-28">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8">
+        <div class="max-w-2xl" appAnimateOnScroll>
+          <h2 class="balance text-3xl font-semibold leading-tight tracking-[-0.02em] text-white sm:text-4xl">And the details that keep a small team running.</h2>
+        </div>
+
+        <div class="mt-12 grid gap-4 md:grid-cols-6">
+          <article class="lift rounded-2xl border border-white/10 bg-ink-800/60 p-7 md:col-span-3" appAnimateOnScroll>
+            <svg class="h-6 w-6 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" /></svg>
+            <h3 class="mt-5 text-lg font-semibold tracking-tight text-white">1099 and W-&#8288;2 in the same account</h3>
+            <p class="pretty mt-2 max-w-md text-[0.9375rem] leading-relaxed text-mist-400">Contractors and employees clock in the same way. You classify each worker once, and reports and payroll keep the two groups apart.</p>
+          </article>
+
+          <article class="lift rounded-2xl border border-white/10 bg-ink-800/60 p-7 [--d:80ms] md:col-span-3" appAnimateOnScroll>
+            <svg class="h-6 w-6 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" /></svg>
+            <h3 class="mt-5 text-lg font-semibold tracking-tight text-white">Nothing to install</h3>
+            <p class="pretty mt-2 max-w-md text-[0.9375rem] leading-relaxed text-mist-400">Jornixs runs in the browser of any phone, tablet or computer. Workers can add it to their home screen and open it like an app.</p>
+          </article>
+
+          <article class="lift rounded-2xl border border-white/10 bg-ink-800/60 p-7 md:col-span-2" appAnimateOnScroll>
+            <svg class="h-6 w-6 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
+            <h3 class="mt-5 text-lg font-semibold tracking-tight text-white">Several workplaces</h3>
+            <p class="pretty mt-2 text-[0.9375rem] leading-relaxed text-mist-400">Place each job site on the map, set its radius and assign workers to it.</p>
+          </article>
+
+          <article class="lift rounded-2xl border border-white/10 bg-ink-800/60 p-7 [--d:80ms] md:col-span-2" appAnimateOnScroll>
+            <svg class="h-6 w-6 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+            <h3 class="mt-5 text-lg font-semibold tracking-tight text-white">Reports you can hand over</h3>
+            <p class="pretty mt-2 text-[0.9375rem] leading-relaxed text-mist-400">Hours and pay by period, for the whole company or one worker, exported to PDF or Excel.</p>
+          </article>
+
+          <article class="lift rounded-2xl border border-white/10 bg-ink-800/60 p-7 [--d:160ms] md:col-span-2" appAnimateOnScroll>
+            <svg class="h-6 w-6 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" /></svg>
+            <h3 class="mt-5 text-lg font-semibold tracking-tight text-white">Corrections with a record</h3>
+            <p class="pretty mt-2 text-[0.9375rem] leading-relaxed text-mist-400">A worker forgot to clock out? They request a correction, or an administrator fixes the punch before the week is approved.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ How it works -->
+    <section id="how-it-works" class="relative py-24 sm:py-32">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8">
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end" appAnimateOnScroll>
+          <div>
+            <p class="eyebrow">How it works</p>
+            <h2 class="balance mt-5 text-4xl font-semibold leading-[1.08] tracking-[-0.025em] text-white sm:text-5xl">Running by the end of the week.</h2>
+          </div>
+          <p class="pretty max-w-xl text-lg leading-relaxed text-mist-400 lg:justify-self-end">
+            There is no setup project. You register your company, invite your people, and the first timesheets arrive that same week.
+          </p>
+        </div>
+
+        <ol class="relative mt-16 grid gap-10 md:grid-cols-4 md:gap-8" appAnimateOnScroll>
+          <li class="step-line pointer-events-none absolute left-0 right-0 top-5 hidden h-px bg-gradient-to-r from-accent-400/70 via-accent-400/30 to-transparent md:block" aria-hidden="true"></li>
+          <li *ngFor="let step of steps; let i = index" class="relative">
+            <span class="tabular relative z-10 flex h-10 w-10 items-center justify-center rounded-full border border-accent-400/40 bg-ink-900 font-mono text-sm font-medium text-accent-200">0{{ i + 1 }}</span>
+            <h3 class="mt-6 text-xl font-semibold tracking-tight text-white">{{ step.title }}</h3>
+            <p class="pretty mt-3 text-[0.9375rem] leading-relaxed text-mist-400">{{ step.text | noBreakForms }}</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============================================================ Scope -->
+    <section class="relative pb-24 sm:pb-32">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8">
+        <div class="overflow-hidden rounded-3xl border border-white/10 bg-ink-800/50" appAnimateOnScroll>
+          <div class="grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1fr)]">
+            <div class="border-b border-white/10 p-8 sm:p-10 lg:border-b-0 lg:border-r">
+              <h2 class="balance text-3xl font-semibold leading-tight tracking-[-0.02em] text-white">Clear about what it does.</h2>
+              <p class="pretty mt-4 text-[0.9375rem] leading-relaxed text-mist-400">
+                Jornixs does the arithmetic and the paperwork. Paying people and sending forms stays in your hands, so nothing leaves your account without you.
+              </p>
+            </div>
+
+            <div class="border-b border-white/10 p-8 sm:p-10 lg:border-b-0 lg:border-r">
+              <h3 class="text-xs font-medium uppercase tracking-[0.14em] text-accent-300">Jornixs does</h3>
+              <ul class="mt-5 space-y-3.5 text-[0.9375rem] leading-relaxed text-mist-200">
+                <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>Records hours with geofenced clock-in</li>
+                <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>Calculates overtime, federal income tax, Social Security, Medicare, FUTA and state unemployment</li>
+                <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>Creates a pay stub for every paycheck</li>
+                <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>Fills in Forms W-&#8288;4, W-&#8288;2, 941 and 940</li>
+              </ul>
+            </div>
+
+            <div class="p-8 sm:p-10">
+              <h3 class="text-xs font-medium uppercase tracking-[0.14em] text-mist-400">You do</h3>
+              <ul class="mt-5 space-y-3.5 text-[0.9375rem] leading-relaxed text-mist-300">
+                <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-mist-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>Pay your team, by check or transfer</li>
+                <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-mist-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>Deposit the taxes and send the forms to the IRS and the SSA</li>
+                <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-mist-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>Handle state income tax: it is not calculated yet, so W-&#8288;2 payroll is intended for states without one, such as Florida and Texas</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ Customers -->
+    <section class="relative border-t border-white/10 py-24 sm:py-32">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8">
+        <div class="max-w-2xl" appAnimateOnScroll>
+          <p class="eyebrow">Customers</p>
+          <h2 class="balance mt-5 text-4xl font-semibold leading-[1.08] tracking-[-0.025em] text-white sm:text-5xl">What changes when the hours are right.</h2>
+        </div>
+
+        <div class="mt-14 grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+          <figure class="lift flex flex-col justify-between rounded-3xl border border-white/10 bg-ink-800/60 p-8 sm:p-12" appAnimateOnScroll>
+            <blockquote class="pretty font-serif text-3xl leading-[1.2] text-white sm:text-[2.5rem]">
+              "Jornixs transformed our payroll. What used to take us days now takes minutes. The overtime calculation is flawless."
+            </blockquote>
+            <figcaption class="mt-10 flex items-center gap-4">
+              <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-500/20 text-sm font-semibold text-accent-200 ring-1 ring-inset ring-accent-400/30">AG</span>
+              <span>
+                <span class="block font-semibold text-white">Ana García</span>
+                <span class="block text-sm text-mist-400">Human Resources Manager, Construction Company</span>
+              </span>
+            </figcaption>
+          </figure>
+
+          <div class="grid gap-4">
+            <figure class="lift rounded-3xl border border-white/10 bg-ink-800/60 p-8 [--d:100ms]" appAnimateOnScroll>
+              <blockquote class="pretty text-lg leading-relaxed text-mist-100">
+                "The best part is geolocation validation. Now I can be sure that time records are accurate and reliable."
+              </blockquote>
+              <figcaption class="mt-6 flex items-center gap-4">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-ink-600 text-xs font-semibold text-mist-100">CM</span>
+                <span>
+                  <span class="block text-sm font-semibold text-white">Carlos Mendoza</span>
+                  <span class="block text-sm text-mist-400">Construction Manager, Investments</span>
+                </span>
+              </figcaption>
+            </figure>
+            <figure class="lift rounded-3xl border border-white/10 bg-ink-800/60 p-8 [--d:200ms]" appAnimateOnScroll>
+              <blockquote class="pretty text-lg leading-relaxed text-mist-100">
+                "Easy for my employees to use and powerful for me. The detailed reports have saved me countless hours in preparing payments."
+              </blockquote>
+              <figcaption class="mt-6 flex items-center gap-4">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-ink-600 text-xs font-semibold text-mist-100">SR</span>
+                <span>
+                  <span class="block text-sm font-semibold text-white">Sofia Rojas</span>
+                  <span class="block text-sm text-mist-400">Owner, Sabor Local Restaurant</span>
+                </span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ Pricing -->
+    <section #plansSection id="pricing" class="relative isolate border-t border-white/10 bg-ink-950/60 py-24 sm:py-32">
+      <div class="section-light" aria-hidden="true"></div>
+      <div class="mx-auto max-w-7xl px-5 sm:px-8">
+        <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between" appAnimateOnScroll>
+          <div class="max-w-2xl">
+            <p class="eyebrow">Pricing</p>
+            <h2 class="balance mt-5 text-4xl font-semibold leading-[1.08] tracking-[-0.025em] text-white sm:text-5xl">Plans designed to grow with you.</h2>
+            <p class="mt-4 text-lg text-mist-400">Choose the plan that best suits the size of your team.</p>
+          </div>
+
+          <div class="flex items-center gap-3 text-sm font-medium">
+            <span [ngClass]="!isAnnual ? 'text-white' : 'text-mist-500'">Monthly</span>
+            <button type="button" (click)="toggleBilling()" role="switch" [attr.aria-checked]="isAnnual" aria-label="Bill annually"
+                    class="focus-ring relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border border-white/15 transition-colors duration-200"
+                    [ngClass]="isAnnual ? 'bg-accent-600' : 'bg-ink-700'">
+              <span aria-hidden="true" class="inline-block h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ease-out"
+                    [ngClass]="isAnnual ? 'translate-x-[1.4rem]' : 'translate-x-1'"></span>
+            </button>
+            <span [ngClass]="isAnnual ? 'text-white' : 'text-mist-500'">Annual <span class="ml-1 rounded-md bg-emerald-400/10 px-2 py-0.5 text-xs text-emerald-300 ring-1 ring-inset ring-emerald-400/25">Save 2 months</span></span>
+          </div>
+        </div>
+
+        <div class="mt-14 grid gap-5 lg:grid-cols-3 lg:items-stretch">
+          <article *ngFor="let plan of plans; let i = index" appAnimateOnScroll
+                   class="lift relative flex flex-col rounded-3xl border p-8"
+                   [style.--d]="i * 90 + 'ms'"
+                   [ngClass]="plan.featured ? 'border-accent-400/50 bg-gradient-to-b from-ink-700 to-ink-800 shadow-float' : 'border-white/10 bg-ink-800/60'">
+            <div class="min-h-[6.5rem]">
+              <h3 class="text-xl font-semibold tracking-tight text-white">{{ plan.name }}</h3>
+              <p class="tabular mt-1 font-mono text-sm text-accent-200">{{ plan.workers }} workers</p>
+              <p class="mt-3 text-sm leading-relaxed text-mist-400">{{ plan.blurb }}</p>
+            </div>
+
+            <p class="mt-6 flex items-baseline gap-2">
+              <span class="tabular text-5xl font-semibold tracking-[-0.03em] text-white">${{ isAnnual ? plan.price.yearly : plan.price.monthly }}</span>
+              <span class="text-sm text-mist-400">/{{ isAnnual ? 'year' : 'month' }}</span>
+            </p>
+
+            <ul role="list" class="mt-8 flex-1 space-y-3.5 border-t border-white/10 pt-8 text-[0.9375rem] text-mist-200">
+              <li *ngFor="let feature of plan.features" class="flex gap-3">
+                <svg class="mt-0.5 h-5 w-5 shrink-0 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                {{ feature }}
+              </li>
+            </ul>
+
+            <div class="mt-10">
+              <button type="button" (click)="buyPlan(isAnnual ? plan.stripePriceId.yearly : plan.stripePriceId.monthly)"
+                      [disabled]="isLoading" class="w-full" [ngClass]="plan.featured ? 'btn-primary' : 'btn-secondary'">
+                {{ isLoading ? 'Processing...' : 'Start 14-day trial' }}
+              </button>
+              <p class="mt-3 text-center text-xs text-mist-500">No charge today. Cancel anytime.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ FAQ -->
+    <section id="faq" class="relative border-t border-white/10 py-24 sm:py-32">
+      <div class="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
+        <div class="lg:sticky lg:top-28 lg:self-start" appAnimateOnScroll>
+          <p class="eyebrow">Frequently asked questions</p>
+          <h2 class="balance mt-5 text-4xl font-semibold leading-[1.08] tracking-[-0.025em] text-white sm:text-5xl">Questions, answered plainly.</h2>
+          <p class="pretty mt-5 text-[1.0625rem] leading-relaxed text-mist-400">
+            Something else you need to know before you start? Write to
+            <a href="mailto:contact&#64;jornixs.com" class="focus-ring rounded text-mist-100 underline decoration-white/25 underline-offset-4 transition-colors hover:decoration-accent-300">contact&#64;jornixs.com</a>.
+          </p>
+        </div>
+
+        <div class="divide-y divide-white/10 border-y border-white/10" appAnimateOnScroll>
+          <div *ngFor="let faq of faqs; let i = index">
+            <h3>
+              <button type="button" (click)="toggleFaq(i)" [attr.aria-expanded]="openFaq === i" [attr.aria-controls]="'faq-panel-' + i" [id]="'faq-button-' + i"
+                      class="focus-ring flex w-full cursor-pointer items-center justify-between gap-6 py-6 text-left text-lg font-medium text-white transition-colors hover:text-accent-200">
+                <span>{{ faq.question | noBreakForms }}</span>
+                <svg class="h-5 w-5 shrink-0 text-mist-400 transition-transform duration-300 ease-out" [ngClass]="{'rotate-180': openFaq === i}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+              </button>
+            </h3>
+            <div class="faq-body" [class.is-open]="openFaq === i" [id]="'faq-panel-' + i" role="region" [attr.aria-labelledby]="'faq-button-' + i">
+              <div [attr.inert]="openFaq === i ? null : ''">
+                <p class="pretty max-w-2xl pb-7 text-[1.0625rem] leading-relaxed text-mist-300">{{ faq.answer | noBreakForms }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ Closing call to action -->
+    <section class="relative pb-24 sm:pb-32">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8">
+        <div class="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-ink-700 via-ink-800 to-ink-900 px-8 py-16 sm:px-16 sm:py-20" appAnimateOnScroll>
+          <div class="hero-grid" aria-hidden="true"></div>
+          <div class="max-w-2xl">
+            <h2 class="balance text-4xl font-semibold leading-[1.08] tracking-[-0.025em] text-white sm:text-5xl">
+              Next Friday's payroll could already be <span class="font-serif font-normal italic tracking-normal text-accent-300">calculated</span>.
+            </h2>
+            <p class="pretty mt-5 text-lg leading-relaxed text-mist-300">Start the 14-day trial, invite your team and let the first week of hours come in.</p>
+            <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <button type="button" (click)="scrollToPlans(plansSection)" class="btn-primary">
+                Choose your plan
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+              </button>
+              <a routerLink="/login" class="focus-ring rounded-md text-[0.9375rem] font-medium text-mist-100 underline decoration-white/25 underline-offset-[6px] transition-colors hover:text-white hover:decoration-accent-300">I already have an account</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================ Footer -->
+  <footer class="relative z-10 border-t border-white/10 bg-ink-950">
+    <div class="mx-auto grid max-w-7xl gap-12 px-5 py-14 sm:px-8 md:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+      <div>
+        <a routerLink="/" class="focus-ring inline-flex items-center gap-3 rounded-lg" aria-label="Jornixs home">
+          <span class="block h-9 w-9 overflow-hidden rounded-[10px] ring-1 ring-white/15">
+            <img src="assets/Logo2.jpeg" alt="" width="36" height="36" loading="lazy" class="h-full w-full scale-[1.32] object-cover">
+          </span>
+          <span class="text-lg font-semibold tracking-tight text-white">Jornixs</span>
+        </a>
+        <p class="pretty mt-4 max-w-xs text-sm leading-relaxed text-mist-400">Time tracking and payroll for small businesses in the United States, for 1099 contractors and W-&#8288;2 employees.</p>
+      </div>
+
+      <nav aria-label="Product">
+        <h2 class="text-xs font-medium uppercase tracking-[0.14em] text-mist-500">Product</h2>
+        <ul class="mt-4 space-y-3 text-sm">
+          <li *ngFor="let link of navLinks"><a [href]="'#' + link.id" (click)="scrollToSection(link.id, $event)" class="focus-ring rounded text-mist-300 transition-colors hover:text-white">{{ link.label }}</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Account">
+        <h2 class="text-xs font-medium uppercase tracking-[0.14em] text-mist-500">Account</h2>
+        <ul class="mt-4 space-y-3 text-sm">
+          <li><a routerLink="/login" class="focus-ring rounded text-mist-300 transition-colors hover:text-white">Log in</a></li>
+          <li><a href="#pricing" (click)="scrollToSection('pricing', $event)" class="focus-ring rounded text-mist-300 transition-colors hover:text-white">Start free trial</a></li>
+          <li><a routerLink="/forgot-password" class="focus-ring rounded text-mist-300 transition-colors hover:text-white">Forgot password</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Company">
+        <h2 class="text-xs font-medium uppercase tracking-[0.14em] text-mist-500">Company</h2>
+        <ul class="mt-4 space-y-3 text-sm">
+          <li><button type="button" (click)="isTermsModalOpen.set(true)" class="focus-ring cursor-pointer rounded text-mist-300 transition-colors hover:text-white">Terms of Service</button></li>
+          <li><a href="mailto:contact&#64;jornixs.com" class="focus-ring rounded text-mist-300 transition-colors hover:text-white">contact&#64;jornixs.com</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="border-t border-white/10">
+      <p class="mx-auto max-w-7xl px-5 py-6 text-sm text-mist-500 sm:px-8">&copy; {{ currentYear }} Jornixs. All rights reserved by APV Business Solutions LLC.</p>
     </div>
   </footer>
-
-  <!-- Structured Data: SoftwareApplication -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Jornixs",
-    "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Web",
-    "description": "Workforce time tracking and payroll software with geofenced clock-in, automatic overtime calculation, weekly timesheet approvals, and PDF payroll reports.",
-    "offers": {
-      "@type": "AggregateOffer",
-      "priceCurrency": "USD",
-      "lowPrice": "29",
-      "highPrice": "199",
-      "offerCount": "3"
-    },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.8",
-      "reviewCount": "3"
-    }
-  }
-  </script>
-
-  <!-- Structured Data: FAQ -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Is my information and that of my employees secure?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes. We use password encryption and follow best security practices to protect all data. Payment information is handled directly by Stripe, one of the most secure processors in the world."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Can I cancel my subscription at any time?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Of course! You can cancel your subscription at any time from your account's billing panel. There are no long-term contracts."
-        }
-      }
-    ]
-  }
-  </script>
 
   <app-modal *ngIf="isTermsModalOpen()" title="Terms and Conditions of Service" (close)="isTermsModalOpen.set(false)">
     <div class="prose prose-invert max-w-none text-gray-300">
