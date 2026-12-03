@@ -175,6 +175,19 @@ export class LandingComponent implements AfterViewInit, OnDestroy {
     }
   ];
 
+  /** Largest annual saving among the plans, for the "Save up to N%" label next to the billing switch. */
+  readonly maxAnnualSavingsPercent = Math.max(...this.plans.map(plan => this.annualSavingsPercent(plan)));
+
+  /** Dollars saved over a year by paying annually instead of twelve monthly payments. */
+  annualSavings(plan: { price: { monthly: number; yearly: number } }): number {
+    return plan.price.monthly * 12 - plan.price.yearly;
+  }
+
+  /** The same saving as a whole percentage, rounded down so the page never promises more than the prices give. */
+  annualSavingsPercent(plan: { price: { monthly: number; yearly: number } }): number {
+    return Math.floor((this.annualSavings(plan) / (plan.price.monthly * 12)) * 100);
+  }
+
   constructor() {
     this.addStructuredData();
   }
