@@ -32,6 +32,7 @@
                 <th class="text-center">Clock In</th>
                 <th class="text-center">Lunch Start</th>
                 <th class="text-center">Lunch End</th>
+                <th class="text-center">Lunch taken off</th>
                 <th class="text-center">Clock Out</th>
                 <th class="text-center">Hours Worked</th>
                 <th class="text-center">Rate</th>
@@ -59,6 +60,10 @@
                     </button>
                   </td>
                   <td class="text-center font-mono">
+                    {{ daily.lunchMinutesDeducted > 0 ? daily.lunchMinutesDeducted + ' min' : '--' }}
+                    <span *ngIf="daily.lunchRuleApplied" class="ui-badge ui-badge-warning ui-badge-plain ml-1" title="The company's lunch rule took off more than the lunch that was punched">rule</span>
+                  </td>
+                  <td class="text-center font-mono">
                     <button (click)="openCorrectionModal(daily, 'SALIDA', weeklySummary.workWeek.id)" class="ui-cell-btn">
                       {{ formatEventTime(daily.clockOutTime, daily.date) }}
                     </button>
@@ -71,7 +76,7 @@
 
               <ng-template #noLogs>
                 <tr>
-                  <td colspan="9" class="py-6 text-center text-mist-400">There are no detailed time records for this week.</td>
+                  <td colspan="10" class="py-6 text-center text-mist-400">There are no detailed time records for this week.</td>
                 </tr>
               </ng-template>
             </tbody>
@@ -88,9 +93,26 @@
       </dl>
   </div>
 
+  <div *ngIf="r.adjustments && r.adjustments.length > 0" class="ui-inset p-4">
+    <h4 class="mb-2 text-sm font-semibold text-white">Other income and deductions</h4>
+    <ul class="divide-y divide-white/[0.06] text-sm">
+      <li *ngFor="let adjustment of r.adjustments" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
+        <span class="flex items-center gap-3">
+          <span class="font-mono text-mist-400">{{ adjustment.date | date:'MM/dd/yyyy' }}</span>
+          <span class="ui-badge" [ngClass]="adjustment.type === 'EARNING' ? 'ui-badge-success' : 'ui-badge-warning'">{{ adjustment.type === 'EARNING' ? 'Other income' : 'Deduction' }}</span>
+          <span class="text-mist-200">{{ adjustment.description }}</span>
+        </span>
+        <span class="font-mono font-medium text-white">{{ adjustment.type === 'DEDUCTION' ? '−' : '' }}{{ adjustment.amount | currency }}</span>
+      </li>
+    </ul>
+  </div>
+
   <div class="mt-6 border-t border-white/10 pt-5 text-right">
-        <p class="text-sm text-mist-400">Total for the period</p>
-        <p class="mt-1 font-mono text-3xl font-medium tracking-tight text-emerald-300">{{ r.grandTotalPay | currency }}</p>
+        <p class="text-sm text-mist-400">{{ r.adjustments && r.adjustments.length > 0 ? 'Net to pay for the period' : 'Total for the period' }}</p>
+        <p class="mt-1 font-mono text-3xl font-medium tracking-tight text-emerald-300">{{ (r.adjustments && r.adjustments.length > 0 ? r.netPay : r.grandTotalPay) | currency }}</p>
+        <p *ngIf="r.adjustments && r.adjustments.length > 0" class="mt-1 font-mono text-sm text-mist-300">
+          Hours pay {{ r.grandTotalPay | currency }} + other income {{ r.totalOtherEarnings | currency }} − deductions {{ r.totalDeductions | currency }}
+        </p>
         <p class="mt-1 text-sm text-mist-400">
           Total Hours: {{ r.grandTotalHours.toFixed(2) }}
           (Regular: {{ r.grandTotalRegularHours.toFixed(2) }} + Overtime: {{ r.grandTotalOvertimeHours.toFixed(2) }})

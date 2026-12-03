@@ -67,6 +67,8 @@ export interface PayrollRunRequest {
   periodStart: string;
   periodEnd: string;
   payDate: string;
+  /** Only employees of this workplace; null or missing pays every workplace. */
+  workLocationId?: number | null;
   adjustments: PayrollAdjustment[];
 }
 
@@ -75,6 +77,9 @@ export interface PayStub {
   runId: number | null;
   workerId: number;
   employeeName: string;
+  // Workplace where the employee put in the most time in the pay period
+  workLocationId: number | null;
+  workLocationName: string | null;
   periodStart: string;
   periodEnd: string;
   payDate: string;
@@ -108,6 +113,9 @@ export interface PayrollRun {
   periodStart: string;
   periodEnd: string;
   payDate: string;
+  // Set when the payroll covers one workplace only
+  workLocationId: number | null;
+  workLocationName: string | null;
   payFrequency: PayFrequency;
   createdAt: string | null;
   createdBy: string | null;
@@ -192,4 +200,78 @@ export interface W2Report {
   employees: W2[];
   totals: W2;
   notes: string[];
+}
+
+// --- Lunch rule (Company settings) ---
+
+export interface LunchPolicy {
+  id?: number | null;
+  /** First work day the rule applies to (yyyy-MM-dd). */
+  effectiveFrom: string;
+  /** Minutes taken off each qualifying work day; 0 turns the automatic deduction off. */
+  lunchMinutes: number;
+  /** The rule applies only to work days at least this long, in hours. */
+  minShiftHours: number;
+  current?: boolean;
+}
+
+export interface LunchSettings {
+  current: LunchPolicy | null;
+  history: LunchPolicy[];
+}
+
+// --- Other income and deductions for 1099 contractors ---
+
+export type AdjustmentType = 'EARNING' | 'DEDUCTION';
+
+export interface PayAdjustment {
+  id?: number | null;
+  workerId: number;
+  workerName?: string;
+  date: string;
+  type: AdjustmentType;
+  description: string;
+  amount: number;
+}
+
+// --- Form 1099-NEC ---
+
+export interface Nec1099 {
+  workerId: number;
+  recipientName: string;
+  active: boolean;
+  tinLast4: string | null;
+  tinType: 'SSN' | 'EIN' | null;
+  taxClassification: string | null;
+  hasAddress: boolean;
+  timesheetCompensation: number;
+  otherIncome: number;
+  /** Timesheets plus other income: the starting value for box 1a. */
+  proposedCompensation: number;
+  overtimePremium: number;
+  approvedWeeks: number;
+  unapprovedWeeks: number;
+  unapprovedCompensation: number;
+  reportable: boolean;
+  notes: string[];
+}
+
+export interface Nec1099Report {
+  year: number;
+  threshold: number;
+  officialFormAvailable: boolean;
+  contractors: Nec1099[];
+  notes: string[];
+}
+
+export interface Nec1099Amount {
+  workerId: number;
+  nonemployeeCompensation: number | null;
+  overtimeCompensation: number | null;
+}
+
+export interface Nec1099PdfRequest {
+  year: number;
+  workerId?: number | null;
+  amounts: Nec1099Amount[];
 }

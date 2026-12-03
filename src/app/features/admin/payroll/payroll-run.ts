@@ -4,6 +4,8 @@ import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { PayrollService } from '../../../core/services/payroll';
+import { WorkLocationService } from '../../../core/services/work-location';
+import { WorkLocation } from '../../../core/models/work-location.models';
 import { NotificationService } from '../../../core/services/notification';
 import {
   PAY_FREQUENCY_LABELS,
@@ -30,11 +32,16 @@ export class PayrollRunComponent implements OnInit {
   private payrollService = inject(PayrollService);
   private notifications = inject(NotificationService);
   private router = inject(Router);
+  private locationService = inject(WorkLocationService);
+
+  // Workplaces, to run the payroll of one of them on its own
+  locations = signal<WorkLocation[]>([]);
 
   periodForm: FormGroup = this.fb.group({
     periodStart: ['', Validators.required],
     periodEnd: ['', Validators.required],
     payDate: ['', Validators.required],
+    workLocationId: [null],
   });
 
   settings = signal<PayrollSettings | null>(null);
@@ -54,6 +61,10 @@ export class PayrollRunComponent implements OnInit {
   readonly frequencyLabels = PAY_FREQUENCY_LABELS;
 
   ngOnInit(): void {
+    this.locationService.getLocations().subscribe({
+      next: data => this.locations.set(data),
+      error: () => this.locations.set([])
+    });
     forkJoin({
       settings: this.payrollService.getSettings(),
       runs: this.payrollService.listRuns(),
@@ -61,7 +72,8 @@ export class PayrollRunComponent implements OnInit {
       next: ({ settings, runs }) => {
         this.settings.set(settings);
         const period = suggestPeriod(settings.payFrequency, runs[0]?.periodEnd ?? null, new Date());
-        this.periodForm.setValue({ ...period, payDate: toIso(new Date()) });
+        // patchValue, not setValue: the workplace keeps whatever the administrator chose
+        this.periodForm.patchValue({ ...period, payDate: toIso(new Date()) });
         // A different period makes the calculation on screen stale
         this.periodForm.valueChanges.subscribe(() => this.preview.set(null));
       },

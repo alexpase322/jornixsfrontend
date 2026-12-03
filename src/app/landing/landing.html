@@ -559,7 +559,7 @@
               <span aria-hidden="true" class="inline-block h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ease-out"
                     [ngClass]="isAnnual ? 'translate-x-[1.4rem]' : 'translate-x-1'"></span>
             </button>
-            <span [ngClass]="isAnnual ? 'text-white' : 'text-mist-500'">Annual <span class="ml-1 rounded-md bg-emerald-400/10 px-2 py-0.5 text-xs text-emerald-300 ring-1 ring-inset ring-emerald-400/25">Save 2 months</span></span>
+            <span [ngClass]="isAnnual ? 'text-white' : 'text-mist-500'">Annual <span class="ml-1 rounded-md bg-emerald-400/10 px-2 py-0.5 text-xs text-emerald-300 ring-1 ring-inset ring-emerald-400/25">Save up to {{ maxAnnualSavingsPercent }}%</span></span>
           </div>
         </div>
 
@@ -577,6 +577,16 @@
             <p class="mt-6 flex items-baseline gap-2">
               <span class="tabular text-5xl font-semibold tracking-[-0.03em] text-white">${{ isAnnual ? plan.price.yearly : plan.price.monthly }}</span>
               <span class="text-sm text-mist-400">/{{ isAnnual ? 'year' : 'month' }}</span>
+            </p>
+            <!-- The saving is worked out from the two prices of the plan, so it cannot drift from them -->
+            <p class="tabular mt-2 min-h-[2.5rem] text-sm leading-snug text-mist-400">
+              <ng-container *ngIf="isAnnual">
+                <span class="font-medium text-emerald-300">Save ${{ annualSavings(plan) }} a year ({{ annualSavingsPercent(plan) }}%)</span>
+                compared with paying monthly.
+              </ng-container>
+              <ng-container *ngIf="!isAnnual">
+                Or ${{ plan.price.yearly }} a year billed annually, saving ${{ annualSavings(plan) }}.
+              </ng-container>
             </p>
 
             <ul role="list" class="mt-8 flex-1 space-y-3.5 border-t border-white/10 pt-8 text-[0.9375rem] text-mist-200">

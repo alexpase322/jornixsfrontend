@@ -6,11 +6,15 @@ import { PaymentService } from '../../../core/services/payment';
 import { NotificationService } from '../../../core/services/notification';
 import { CompanyInfo } from '../../../core/models/company.models';
 import { ModalComponent } from '../../../shared/modal/modal';
+import { PayrollService } from '../../../core/services/payroll';
+import { LunchPolicy, LunchSettings } from '../../../core/models/payroll.models';
+import { DatePickerDirective, toIso } from '../../../shared/directives/date-picker';
+import { apiErrorMessage } from '../../../shared/utils/download';
 
 @Component({
   selector: 'app-company-info',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ModalComponent],
+  imports: [CommonModule, ReactiveFormsModule, ModalComponent, DatePickerDirective],
   templateUrl: './company-info.html'
 })
 export class CompanyInfoComponent implements OnInit {
@@ -18,6 +22,14 @@ export class CompanyInfoComponent implements OnInit {
   private companyService = inject(CompanyService);
   private paymentService = inject(PaymentService);
   private notificationService = inject(NotificationService);
+  private payrollService = inject(PayrollService);
+
+  // Lunch rule: minutes taken off each work day, from a start date on
+  lunchForm: FormGroup;
+  lunchSettings = signal<LunchSettings | null>(null);
+  isSavingLunch = signal(false);
+  lunchError = signal<string | null>(null);
+  readonly today = toIso(new Date());
 
   companyForm: FormGroup;
   companyInfo = signal<CompanyInfo | null>(null);
@@ -34,10 +46,70 @@ export class CompanyInfoComponent implements OnInit {
       address: [''],
       phoneNumber: ['']
     });
+    this.lunchForm = this.fb.group({
+      lunchMinutes: [30, [Validators.required, Validators.min(0), Validators.max(240)]],
+      minShiftHours: [6, [Validators.required, Validators.min(0), Validators.max(24)]],
+      effectiveFrom: [this.today, Validators.required],
+    });
   }
 
   ngOnInit(): void {
     this.loadCompanyInfo();
+    this.payrollService.getLunchSettings().subscribe({
+      next: settings => this.applyLunchSettings(settings),
+      error: () => this.lunchSettings.set({ current: null, history: [] })
+    });
+  }
+
+  private applyLunchSettings(settings: LunchSettings): void {
+    this.lunchSettings.set(settings);
+    this.lunchForm.patchValue({
+      lunchMinutes: settings.current?.lunchMinutes ?? 30,
+      minShiftHours: settings.current?.minShiftHours ?? 6,
+      effectiveFrom: this.today,
+    });
+  }
+
+  /** True when the start date chosen is before today, so days already worked change. */
+  lunchStartsInThePast(): boolean {
+    const start = this.lunchForm.get('effectiveFrom')?.value;
+    return !!start && start < this.today;
+  }
+
+  /** "30 minutes on work days of 6 hours or more", or that nothing is taken off automatically. */
+  describeLunch(policy: LunchPolicy): string {
+    if (!policy.lunchMinutes) {
+      return 'No automatic deduction: only the lunch each worker punches is taken off.';
+    }
+    const days = Number(policy.minShiftHours) > 0
+      ? `work days of ${Number(policy.minShiftHours)} hours or more`
+      : 'every work day';
+    return `${policy.lunchMinutes} minutes are taken off ${days}, or the lunch the worker punched when it was longer.`;
+  }
+
+  saveLunchPolicy(): void {
+    this.lunchError.set(null);
+    if (this.lunchForm.invalid) {
+      this.lunchForm.markAllAsTouched();
+      return;
+    }
+    const value = this.lunchForm.value;
+    this.isSavingLunch.set(true);
+    this.payrollService.setLunchPolicy({
+      lunchMinutes: Number(value.lunchMinutes),
+      minShiftHours: Number(value.minShiftHours),
+      effectiveFrom: value.effectiveFrom,
+    }).subscribe({
+      next: settings => {
+        this.applyLunchSettings(settings);
+        this.isSavingLunch.set(false);
+        this.notificationService.success('Lunch rule saved');
+      },
+      error: async err => {
+        this.isSavingLunch.set(false);
+        this.lunchError.set(await apiErrorMessage(err, 'The lunch rule could not be saved. Please try again.'));
+      }
+    });
   }
 
   private loadCompanyInfo(): void {

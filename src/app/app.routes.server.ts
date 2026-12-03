@@ -30,6 +30,7 @@ export const serverRoutes: ServerRoute[] = [
   },
   // W-2 payroll: everything here depends on the signed-in user's data
   { path: 'admin/workers/:id/w4', renderMode: RenderMode.Client },
+  { path: 'admin/reports/year-end', renderMode: RenderMode.Client },
   { path: 'admin/payroll', renderMode: RenderMode.Client },
   { path: 'admin/payroll/history', renderMode: RenderMode.Client },
   { path: 'admin/payroll/forms', renderMode: RenderMode.Client },

@@ -28,7 +28,10 @@
         <ng-container *ngFor="let run of runs()">
           <tr>
             <td class="font-semibold">{{ run.payDate | date:'MM/dd/yyyy' }}</td>
-            <td class="text-gray-300">{{ run.periodStart | date:'MM/dd/yyyy' }} – {{ run.periodEnd | date:'MM/dd/yyyy' }}</td>
+            <td class="text-gray-300">
+              {{ run.periodStart | date:'MM/dd/yyyy' }} – {{ run.periodEnd | date:'MM/dd/yyyy' }}
+              <span *ngIf="run.workLocationName" class="ui-badge ui-badge-info ui-badge-plain ml-1.5">{{ run.workLocationName }}</span>
+            </td>
             <td class="text-right font-mono">{{ run.employeeCount }}</td>
             <td class="text-right font-mono">{{ run.totalGross | currency }}</td>
             <td class="text-right font-mono text-emerald-300">{{ run.totalNet | currency }}</td>

@@ -59,6 +59,7 @@ export const routes: Routes = [
       { path: 'workers', component: WorkerListComponent, title: 'Workers — Jornixs', data: { breadcrumb: 'Workers' } },
       { path: 'workers/:id/edit', component: WorkerEditComponent, title: 'Edit Worker — Jornixs', data: { breadcrumb: 'Edit Worker' } },
       { path: 'reports/payroll', component: PayrollReportComponent, title: 'Payroll Reports — Jornixs', data: { breadcrumb: 'Payroll Report' } },
+      { path: 'reports/year-end', loadComponent: () => import('./features/admin/year-end/year-end-forms').then(m => m.YearEndFormsComponent), title: 'Year-end Forms — Jornixs', data: { breadcrumb: 'Year-end Forms' } },
       { path: 'workers/invite', component: WorkerInviteComponent, title: 'Invite Worker — Jornixs', data: { breadcrumb: 'Invite Worker' } },
       { path: 'locations', component: LocationListComponent, title: 'Workplaces — Jornixs', data: { breadcrumb: 'Workplaces' } },
       { path: 'locations/new', component: LocationForm, title: 'New Workplace — Jornixs', data: { breadcrumb: 'New Workplace' } },

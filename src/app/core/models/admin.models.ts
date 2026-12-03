@@ -44,6 +44,21 @@ export interface ConsolidatedPayrollEntry {
   totalOvertimeHours: number;
   totalHours: number;
   totalPay: number;
+  // Other income (tips, bonus) and deductions dated inside the period; netPay = totalPay + otherEarnings - deductions
+  otherEarnings: number;
+  deductions: number;
+  netPay: number;
+  // Workplaces the counted work weeks belong to
+  workLocationName: string;
+}
+
+/** Hours and pay of one workplace over the report period. */
+export interface LocationTotal {
+  workLocationId: number | null;
+  workLocationName: string;
+  workers: number;
+  totalHours: number;
+  totalPay: number;
 }
 
 export interface ConsolidatedPayrollReport {
@@ -51,6 +66,13 @@ export interface ConsolidatedPayrollReport {
   endDate: string;
   entries: ConsolidatedPayrollEntry[];
   grandTotalPay: number;
+  // Set when the report was asked for one workplace only
+  workLocationId: number | null;
+  workLocationName: string | null;
+  locationTotals: LocationTotal[];
+  totalOtherEarnings: number;
+  totalDeductions: number;
+  grandNetPay: number;
 }
 
 export interface DailySummary {
@@ -67,6 +89,10 @@ export interface DailySummary {
   startLunchLogId: number | null;
   endLunchLogId: number | null;
   clockOutLogId: number | null;
+  // Lunch punched and lunch taken off the day; the second is larger when the company rule applied
+  lunchMinutesTaken: number;
+  lunchMinutesDeducted: number;
+  lunchRuleApplied: boolean;
 }
 export interface WeeklySummary {
   workWeek: { id: number; startDate: string; endDate: string; };
@@ -78,6 +104,7 @@ export interface WeeklySummary {
 }
 
 import { TimeLog } from './timelog.models';
+import { PayAdjustment } from './payroll.models';
 export interface DetailedPayrollReport {
   workerId: number;
   workerName: string;
@@ -90,4 +117,9 @@ export interface DetailedPayrollReport {
   grandTotalRegularHours: number;
   grandTotalOvertimeHours: number;
   grandTotalPay: number;
+  // Other income and deductions dated inside the period, and what is left to pay
+  adjustments: PayAdjustment[];
+  totalOtherEarnings: number;
+  totalDeductions: number;
+  netPay: number;
 }

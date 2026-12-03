@@ -1,8 +1,10 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TimeLogService } from '../../../core/services/time-log';
 import { ClockInRequest, TimeLog } from '../../../core/models/timelog.models';
 import { TimesheetService } from '../../../core/services/timesheet';
+import { PayrollService } from '../../../core/services/payroll';
+import { LunchPolicy } from '../../../core/models/payroll.models';
 
 type WorkerStatus = 'Working' | 'On Lunch' | 'Out of Office' | 'Shift Finished';
 
@@ -14,6 +16,9 @@ type WorkerStatus = 'Working' | 'On Lunch' | 'Out of Office' | 'Shift Finished';
 })
 export class DashboardComponent implements OnInit {
   public weeklyLogs = signal<TimeLog[]>([]);
+  // The company's lunch rule, so the worker knows what is taken off their day
+  public lunchPolicy = signal<LunchPolicy | null>(null);
+  private payrollService = inject(PayrollService);
   public currentStatus = signal<WorkerStatus>('Out of Office');
   public errorMessage = signal<string | null>(null);
   public successMessage = signal<string | null>(null);
@@ -36,6 +41,10 @@ export class DashboardComponent implements OnInit {
   constructor(private timeLogService: TimeLogService, private timesheetService: TimesheetService) {}
 
   ngOnInit(): void {
+    this.payrollService.getOwnLunchPolicy().subscribe({
+      next: policy => this.lunchPolicy.set(policy && policy.lunchMinutes > 0 ? policy : null),
+      error: () => this.lunchPolicy.set(null)
+    });
     this.loadLogs();
   }
 
