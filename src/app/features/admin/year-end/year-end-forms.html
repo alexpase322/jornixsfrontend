@@ -1,0 +1,159 @@
+<div class="space-y-6">
+  <app-reports-tabs
+    title="Year-end forms"
+    subtitle="The statements you give each worker after the year ends, showing everything they earned: Form W-2 for employees and Form 1099-NEC for contractors.">
+  </app-reports-tabs>
+
+  <div class="ui-card flex flex-col gap-4 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-6">
+    <div class="sm:w-48">
+      <label for="year-end-year" class="ui-label">Tax year</label>
+      <select id="year-end-year" [(ngModel)]="year" (ngModelChange)="load()" class="form-input">
+        <option *ngFor="let y of years" [ngValue]="y">{{ y }}</option>
+      </select>
+    </div>
+    <p class="max-w-2xl text-sm leading-relaxed text-mist-400">
+      Jornixs fills in the official IRS forms for you to print and hand out. The PDFs stay editable: open one in a PDF viewer to change any box before printing.
+      Jornixs does not send forms to the IRS or the SSA.
+    </p>
+  </div>
+
+  <div *ngIf="errorMessage()" class="ui-alert ui-alert-error" role="alert">{{ errorMessage() }}</div>
+  <p *ngIf="isLoading()" class="ui-card ui-empty flex items-center justify-center gap-3" role="status">
+    <span class="ui-spinner" aria-hidden="true"></span> Loading {{ year }}...
+  </p>
+
+  <!-- ============================================================ Form 1099-NEC -->
+  <section *ngIf="nec() as report" class="ui-card ui-enter p-5 sm:p-6" aria-labelledby="nec-heading">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div>
+        <h2 id="nec-heading" class="ui-h3">Form 1099-NEC: 1099 contractors</h2>
+        <p class="mt-1 text-sm text-mist-400">
+          Required for each contractor you paid {{ report.threshold | currency:'USD':'symbol':'1.0-0' }} or more in {{ report.year }}.
+          Due to the contractor and to the IRS by January 31.
+        </p>
+      </div>
+      <button *ngIf="report.officialFormAvailable && report.contractors.length > 0" type="button" (click)="downloadAllNec()"
+              [disabled]="busy() === 'nec-all' || reportableCount(report) === 0" class="ui-btn ui-btn-primary">
+        {{ busy() === 'nec-all' ? 'Preparing...' : 'Download all required (' + reportableCount(report) + ')' }}
+      </button>
+    </div>
+
+    <div *ngIf="report.contractors.length > 0" class="mt-5 overflow-x-auto">
+      <table class="ui-table ui-table-sm">
+        <thead>
+          <tr>
+            <th>Contractor</th>
+            <th>TIN</th>
+            <th class="text-right">Approved timesheets</th>
+            <th class="text-right">Other income</th>
+            <th class="text-right">Box 1a: amount paid</th>
+            <th class="text-right">Box 1d: overtime</th>
+            <th>Required</th>
+            <th class="text-right"><span class="sr-only">Download</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let contractor of report.contractors">
+            <td>
+              <span class="font-medium text-white">{{ contractor.recipientName }}</span>
+              <span *ngIf="!contractor.active" class="ml-1.5 text-xs text-mist-400">(inactive)</span>
+              <span *ngFor="let note of contractor.notes" class="mt-1 block max-w-xs whitespace-normal text-xs leading-snug text-amber-200">{{ note }}</span>
+            </td>
+            <td class="whitespace-nowrap font-mono" [ngClass]="contractor.tinLast4 ? 'text-mist-300' : 'text-amber-300'">
+              {{ contractor.tinLast4 ? (contractor.tinType === 'EIN' ? 'XX-XXX' : 'XXX-XX-') + contractor.tinLast4 : 'missing' }}
+            </td>
+            <td class="text-right font-mono">{{ contractor.timesheetCompensation | currency }}</td>
+            <td class="text-right font-mono">{{ contractor.otherIncome | currency }}</td>
+            <td class="text-right">
+              <label [for]="'nec-amount-' + contractor.workerId" class="sr-only">Amount paid to {{ contractor.recipientName }}</label>
+              <input [id]="'nec-amount-' + contractor.workerId" type="number" min="0" step="0.01"
+                     class="form-input ml-auto w-36 text-right font-mono"
+                     [(ngModel)]="entered[contractor.workerId].compensation" [ngModelOptions]="{ standalone: true }">
+            </td>
+            <td class="text-right">
+              <label [for]="'nec-overtime-' + contractor.workerId" class="sr-only">Overtime compensation of {{ contractor.recipientName }}</label>
+              <input [id]="'nec-overtime-' + contractor.workerId" type="number" min="0" step="0.01" placeholder="blank"
+                     class="form-input ml-auto w-28 text-right font-mono"
+                     [(ngModel)]="entered[contractor.workerId].overtime" [ngModelOptions]="{ standalone: true }">
+            </td>
+            <td>
+              <span class="ui-badge" [ngClass]="meetsThreshold(contractor, report) ? 'ui-badge-warning' : 'ui-badge-neutral'">
+                {{ meetsThreshold(contractor, report) ? 'Yes' : 'No' }}
+              </span>
+            </td>
+            <td class="text-right">
+              <button *ngIf="report.officialFormAvailable" type="button" (click)="downloadNec(contractor)"
+                      [disabled]="busy() === 'nec-' + contractor.workerId || !canPrint(contractor)" class="ui-btn ui-btn-secondary ui-btn-sm">
+                {{ busy() === 'nec-' + contractor.workerId ? 'Preparing...' : 'Download' }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p *ngIf="report.contractors.length === 0" class="ui-empty">This company has no 1099 contractors.</p>
+
+    <div *ngIf="report.contractors.length > 0" class="ui-alert ui-alert-info mt-5">
+      <strong class="font-semibold text-mist-100">Box 1a</strong> starts with the approved timesheets plus other income. Change it to what you actually paid the contractor during {{ report.year }}; the amount you leave here is what is printed.
+      <strong class="font-semibold text-mist-100">Box 1d</strong> is only for overtime the law required you to pay (the "half" of time-and-a-half). True independent contractors are normally not covered by that rule, so it is left blank unless you fill it in.
+    </div>
+
+    <ul class="mt-4 list-disc space-y-1 pl-5 text-sm text-mist-400">
+      <li *ngFor="let note of report.notes">{{ note }}</li>
+    </ul>
+  </section>
+
+  <!-- ============================================================ Form W-2 -->
+  <section *ngIf="w2() as report" class="ui-card ui-enter p-5 sm:p-6" aria-labelledby="w2-heading">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div>
+        <h2 id="w2-heading" class="ui-h3">Form W-2: employees</h2>
+        <p class="mt-1 text-sm text-mist-400">
+          From the W-2 payrolls finalized with a pay date in {{ report.year }}. Due to each employee by January 31.
+        </p>
+      </div>
+      <button *ngIf="report.officialFormAvailable && report.employees.length > 0" type="button" (click)="downloadAllW2()"
+              [disabled]="busy() === 'w2-all'" class="ui-btn ui-btn-primary">
+        {{ busy() === 'w2-all' ? 'Preparing...' : 'Download all W-2s (' + report.employees.length + ')' }}
+      </button>
+    </div>
+
+    <div *ngIf="report.employees.length > 0" class="mt-5 overflow-x-auto">
+      <table class="ui-table ui-table-sm">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>SSN</th>
+            <th class="text-right">1 Wages</th>
+            <th class="text-right">2 Federal tax</th>
+            <th class="text-right">4 Soc. sec. tax</th>
+            <th class="text-right">6 Medicare tax</th>
+            <th class="text-right"><span class="sr-only">Download</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let employee of report.employees">
+            <td class="font-medium text-white">{{ employee.employeeName }}</td>
+            <td class="whitespace-nowrap font-mono" [ngClass]="employee.ssnLast4 ? 'text-mist-300' : 'text-amber-300'">{{ employee.ssnLast4 ? 'XXX-XX-' + employee.ssnLast4 : 'missing' }}</td>
+            <td class="text-right font-mono">{{ employee.box1Wages | currency }}</td>
+            <td class="text-right font-mono">{{ employee.box2FederalIncomeTax | currency }}</td>
+            <td class="text-right font-mono">{{ employee.box4SocialSecurityTax | currency }}</td>
+            <td class="text-right font-mono">{{ employee.box6MedicareTax | currency }}</td>
+            <td class="text-right">
+              <button *ngIf="report.officialFormAvailable" type="button" (click)="downloadW2(employee)"
+                      [disabled]="busy() === 'w2-' + employee.workerId" class="ui-btn ui-btn-secondary ui-btn-sm">
+                {{ busy() === 'w2-' + employee.workerId ? 'Preparing...' : 'Download' }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p *ngIf="report.employees.length === 0" class="ui-empty">No W-2 payroll was finalized with a pay date in {{ report.year }}.</p>
+
+    <p class="mt-4 text-sm text-mist-400">
+      Every box of the W-2, the W-3 totals and Forms 941 and 940 are under
+      <a routerLink="/admin/payroll/forms" class="ui-link">W-2 Payroll, Tax forms</a>.
+    </p>
+  </section>
+</div>

@@ -71,6 +71,76 @@
       </form>
     </div>
 
+    <!-- Lunch rule -->
+    <div class="ui-card p-5 sm:p-6">
+      <h2 class="ui-h3">Lunch break</h2>
+      <p class="mt-1 max-w-3xl text-sm leading-relaxed text-mist-400">
+        Set the lunch time your company takes off each work day. It is not paid and is left out of the hours in timesheets, reports and payroll.
+      </p>
+
+      <div *ngIf="lunchSettings() as lunch" class="ui-inset mt-4 p-4">
+        <p class="text-xs font-medium text-mist-400">Rule in force today</p>
+        <p class="mt-1.5 text-sm font-medium text-white">
+          {{ lunch.current ? describeLunch(lunch.current) : 'No lunch rule yet: only the lunch each worker punches is taken off.' }}
+        </p>
+        <p *ngIf="lunch.current" class="mt-1 text-xs text-mist-400">Since <span class="font-mono">{{ lunch.current.effectiveFrom | date:'MM/dd/yyyy' }}</span></p>
+      </div>
+
+      <ul class="mt-4 list-disc space-y-1 pl-5 text-sm text-mist-300">
+        <li>A worker who punches no lunch, or a shorter one, is taken off the minutes you set.</li>
+        <li>A worker who takes longer is taken off all of the time they were out.</li>
+        <li>Work days shorter than the minimum you set are left alone.</li>
+      </ul>
+
+      <form [formGroup]="lunchForm" (ngSubmit)="saveLunchPolicy()" class="mt-5" novalidate>
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div>
+            <label for="lunch-minutes" class="ui-label">Lunch time (minutes)</label>
+            <input id="lunch-minutes" type="number" min="0" max="240" step="5" formControlName="lunchMinutes" class="form-input font-mono">
+            <p class="ui-hint">Enter 0 to stop the automatic deduction.</p>
+            <p *ngIf="lunchForm.get('lunchMinutes')?.invalid && lunchForm.get('lunchMinutes')?.touched" class="ui-field-error">Enter between 0 and 240 minutes.</p>
+          </div>
+          <div>
+            <label for="lunch-min-shift" class="ui-label">Only on work days of at least (hours)</label>
+            <input id="lunch-min-shift" type="number" min="0" max="24" step="0.5" formControlName="minShiftHours" class="form-input font-mono">
+            <p class="ui-hint">Enter 0 to apply it to every work day, however short.</p>
+            <p *ngIf="lunchForm.get('minShiftHours')?.invalid && lunchForm.get('minShiftHours')?.touched" class="ui-field-error">Enter between 0 and 24 hours.</p>
+          </div>
+          <div>
+            <label for="lunch-from" class="ui-label">Starting on</label>
+            <input id="lunch-from" appDatePicker formControlName="effectiveFrom" type="text" class="form-input cursor-pointer">
+            <p class="ui-hint">Days before this date keep the rule they had.</p>
+          </div>
+        </div>
+
+        <div *ngIf="lunchStartsInThePast()" class="ui-alert ui-alert-warning mt-4" role="alert">
+          This start date is in the past. Hours already worked from that day on will change in timesheets and reports. W-2 payrolls already finalized stay as they are.
+        </div>
+        <div *ngIf="lunchError()" class="ui-alert ui-alert-error mt-4" role="alert">{{ lunchError() }}</div>
+
+        <button type="submit" [disabled]="isSavingLunch()" class="ui-btn ui-btn-primary mt-5">
+          {{ isSavingLunch() ? 'Saving...' : 'Save lunch rule' }}
+        </button>
+      </form>
+
+      <p class="ui-hint mt-4 max-w-3xl">
+        Time taken off must be time the worker was really free from work. If someone worked through lunch, correct that day's record so the time is paid.
+      </p>
+
+      <div *ngIf="lunchSettings() as lunch">
+        <div *ngIf="lunch.history.length > 1" class="mt-5 border-t border-white/10 pt-4">
+          <h3 class="text-sm font-semibold text-white">Earlier rules</h3>
+          <ul class="mt-2 space-y-1.5 text-sm text-mist-300">
+            <li *ngFor="let policy of lunch.history" class="flex flex-wrap gap-x-3">
+              <span class="font-mono text-mist-400">from {{ policy.effectiveFrom | date:'MM/dd/yyyy' }}</span>
+              <span>{{ describeLunch(policy) }}</span>
+              <span *ngIf="policy.current" class="ui-badge ui-badge-success">In force</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
     <!-- Subscription Section -->
     <div class="ui-card p-5 sm:p-6">
       <h2 class="ui-h3 mb-4">Subscription and billing</h2>

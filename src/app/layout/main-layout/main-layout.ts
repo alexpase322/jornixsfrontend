@@ -52,6 +52,11 @@ export class MainLayoutComponent implements OnInit {
     });
   }
 
+  /** True on every page of the Reports section, so its link in the navigation stays lit. */
+  inReports(): boolean {
+    return this.router.url.startsWith('/admin/reports');
+  }
+
   toggleMobileMenu(): void {
     this.mobileMenuOpen.update(value => !value);
   }

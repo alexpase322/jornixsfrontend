@@ -1,15 +1,23 @@
-import { AfterViewInit, Component, ElementRef, Inject, OnDestroy, OnInit, PLATFORM_ID, ViewChild, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Inject, OnDestroy, OnInit, PLATFORM_ID, ViewChild, computed, inject, signal } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AdminService } from '../../../core/services/admin';
-import { Worker, ConsolidatedPayrollReport, DetailedPayrollReport } from '../../../core/models/admin.models';
+import { Worker, ConsolidatedPayrollReport, DailySummary, DetailedPayrollReport } from '../../../core/models/admin.models';
+import { PayAdjustment } from '../../../core/models/payroll.models';
+import { WorkLocation } from '../../../core/models/work-location.models';
+import { PayrollService } from '../../../core/services/payroll';
+import { WorkLocationService } from '../../../core/services/work-location';
+import { NotificationService } from '../../../core/services/notification';
+import { DatePickerDirective } from '../../../shared/directives/date-picker';
+import { apiErrorMessage } from '../../../shared/utils/download';
+import { ReportsTabsComponent } from '../reports-tabs';
 import flatpickr from 'flatpickr';
 import { Instance as FlatpickrInstance } from 'flatpickr/dist/types/instance';
 
 @Component({
   selector: 'app-payroll-report',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, DatePickerDirective, ReportsTabsComponent],
   templateUrl: './payroll-report.html',
 })
 export class PayrollReportComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -20,6 +28,22 @@ export class PayrollReportComponent implements OnInit, AfterViewInit, OnDestroy 
   detailedReport = signal<DetailedPayrollReport | null>(null);
 
   isLoading = signal<boolean>(false);
+  errorMessage = signal<string | null>(null);
+
+  private payrollService = inject(PayrollService);
+  private locationService = inject(WorkLocationService);
+  private notifications = inject(NotificationService);
+
+  // Workplaces for the filter
+  locations = signal<WorkLocation[]>([]);
+
+  // Other income and deductions of 1099 contractors dated inside the report period
+  adjustments = signal<PayAdjustment[]>([]);
+  adjustmentForm: FormGroup;
+  isSavingAdjustment = signal(false);
+  adjustmentError = signal<string | null>(null);
+  /** Only 1099 contractors take adjustments here; W-2 employees get theirs in the payroll run. */
+  contractors = computed(() => this.workers().filter(worker => worker.workerType !== 'EMPLOYEE_W2'));
 
   @ViewChild('startDateInput') startDateInput?: ElementRef<HTMLInputElement>;
   @ViewChild('endDateInput') endDateInput?: ElementRef<HTMLInputElement>;
@@ -35,9 +59,18 @@ export class PayrollReportComponent implements OnInit, AfterViewInit, OnDestroy 
     this.reportForm = this.fb.group({
       reportType: ['CONSOLIDATED', Validators.required],
       workerType: [''],
+      workLocationId: [null],
       workerId: [null],
       startDate: ['', Validators.required],
       endDate: ['', Validators.required],
+    });
+
+    this.adjustmentForm = this.fb.group({
+      workerId: [null, Validators.required],
+      date: ['', Validators.required],
+      type: ['EARNING', Validators.required],
+      description: ['', [Validators.required, Validators.maxLength(100)]],
+      amount: [null, [Validators.required, Validators.min(0.01)]],
     });
 
     this.reportForm.get('reportType')?.valueChanges.subscribe(type => {
@@ -53,6 +86,69 @@ export class PayrollReportComponent implements OnInit, AfterViewInit, OnDestroy 
 
   ngOnInit(): void {
     this.adminService.getWorkers('ALL').subscribe(data => this.workers.set(data));
+    this.locationService.getLocations().subscribe({
+      next: data => this.locations.set(data),
+      error: () => this.locations.set([])
+    });
+  }
+
+  /** True when the period has other income or deductions, so the extra columns are worth showing. */
+  hasAdjustments(report: ConsolidatedPayrollReport): boolean {
+    return (report.totalOtherEarnings ?? 0) > 0 || (report.totalDeductions ?? 0) > 0;
+  }
+
+  /** "30 min" for the lunch taken off a day; a dash when nothing was. */
+  lunchLabel(daily: DailySummary): string {
+    return daily.lunchMinutesDeducted > 0 ? `${daily.lunchMinutesDeducted} min` : '--';
+  }
+
+  private loadAdjustments(): void {
+    const { reportType, workerId, startDate, endDate } = this.reportForm.value;
+    if (!startDate || !endDate) return;
+    this.payrollService.listAdjustments(startDate, endDate, reportType === 'DETAILED' ? workerId : null).subscribe({
+      next: data => this.adjustments.set(data),
+      error: () => this.adjustments.set([])
+    });
+  }
+
+  addAdjustment(): void {
+    this.adjustmentError.set(null);
+    if (this.adjustmentForm.invalid) {
+      this.adjustmentForm.markAllAsTouched();
+      return;
+    }
+    const value = this.adjustmentForm.value;
+    this.isSavingAdjustment.set(true);
+    this.payrollService.createAdjustment({
+      workerId: Number(value.workerId),
+      date: value.date,
+      type: value.type,
+      description: value.description.trim(),
+      amount: Number(value.amount),
+    }).subscribe({
+      next: () => {
+        this.isSavingAdjustment.set(false);
+        this.adjustmentForm.patchValue({ description: '', amount: null });
+        this.adjustmentForm.markAsUntouched();
+        this.notifications.success('Saved. The report was updated.');
+        this.generateReport();
+      },
+      error: async err => {
+        this.isSavingAdjustment.set(false);
+        this.adjustmentError.set(await apiErrorMessage(err, 'Could not save. Please try again.'));
+      }
+    });
+  }
+
+  removeAdjustment(adjustment: PayAdjustment): void {
+    if (!adjustment.id) return;
+    this.payrollService.deleteAdjustment(adjustment.id).subscribe({
+      next: () => {
+        this.notifications.success('Removed. The report was updated.');
+        this.generateReport();
+      },
+      error: async err => this.adjustmentError.set(await apiErrorMessage(err, 'Could not remove it. Please try again.'))
+    });
   }
 
   ngAfterViewInit(): void {
@@ -129,36 +225,53 @@ export class PayrollReportComponent implements OnInit, AfterViewInit, OnDestroy 
   generateReport(): void {
     if (this.reportForm.invalid) return;
     this.isLoading.set(true);
-    this.consolidatedReport.set(null);
-    this.detailedReport.set(null);
+    this.errorMessage.set(null);
 
-    const { reportType, workerType, workerId, startDate, endDate } = this.reportForm.value;
+    const { reportType, workerType, workLocationId, workerId, startDate, endDate } = this.reportForm.value;
+    const failed = async (err: any) => {
+      this.isLoading.set(false);
+      this.errorMessage.set(await apiErrorMessage(err, 'The report could not be generated. Please try again.'));
+    };
 
     if (reportType === 'CONSOLIDATED') {
-      this.adminService.generateConsolidatedReport(startDate, endDate, workerType || null).subscribe(data => {
-        this.consolidatedReport.set(data);
-        this.isLoading.set(false);
+      this.adminService.generateConsolidatedReport(startDate, endDate, workerType || null, workLocationId || null).subscribe({
+        next: data => {
+          this.detailedReport.set(null);
+          this.consolidatedReport.set(data);
+          this.isLoading.set(false);
+        },
+        error: failed
       });
     } else if (reportType === 'DETAILED') {
-      this.adminService.generateDetailedReport(workerId, startDate, endDate).subscribe(data => {
-        this.detailedReport.set(data);
-        this.isLoading.set(false);
+      this.adminService.generateDetailedReport(workerId, startDate, endDate).subscribe({
+        next: data => {
+          this.consolidatedReport.set(null);
+          this.detailedReport.set(data);
+          this.isLoading.set(false);
+        },
+        error: failed
       });
     }
+    // The form to add other income starts on the report's worker and last day
+    const patch: { date?: string; workerId?: number } = {};
+    if (!this.adjustmentForm.value.date) patch.date = endDate;
+    if (reportType === 'DETAILED') patch.workerId = Number(workerId);
+    this.adjustmentForm.patchValue(patch);
+    this.loadAdjustments();
   }
 
   downloadPdf(): void {
     if (!this.consolidatedReport() || this.reportForm.invalid) return;
-    const { startDate, endDate, workerType } = this.reportForm.value;
-    this.adminService.downloadConsolidatedPdf(startDate, endDate, workerType || null).subscribe(blob => {
+    const { startDate, endDate, workerType, workLocationId } = this.reportForm.value;
+    this.adminService.downloadConsolidatedPdf(startDate, endDate, workerType || null, workLocationId || null).subscribe(blob => {
       this.triggerDownload(blob, `payroll-report-${this.dateForFilename(startDate)}-to-${this.dateForFilename(endDate)}.pdf`);
     });
   }
 
   downloadExcel(): void {
     if (!this.consolidatedReport() || this.reportForm.invalid) return;
-    const { startDate, endDate, workerType } = this.reportForm.value;
-    this.adminService.downloadConsolidatedExcel(startDate, endDate, workerType || null).subscribe(blob => {
+    const { startDate, endDate, workerType, workLocationId } = this.reportForm.value;
+    this.adminService.downloadConsolidatedExcel(startDate, endDate, workerType || null, workLocationId || null).subscribe(blob => {
       this.triggerDownload(blob, `payroll-report-${this.dateForFilename(startDate)}-to-${this.dateForFilename(endDate)}.xlsx`);
     });
   }

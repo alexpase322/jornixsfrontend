@@ -5,6 +5,11 @@ import { environment } from '../../../environments/environment';
 import {
   Form940,
   Form941,
+  LunchPolicy,
+  LunchSettings,
+  Nec1099PdfRequest,
+  Nec1099Report,
+  PayAdjustment,
   PayrollRun,
   PayrollRunRequest,
   PayrollSettings,
@@ -22,6 +27,52 @@ export class PayrollService {
   private readonly WORKER_URL = `${environment.apiUrl}/worker/payroll`;
 
   constructor(private http: HttpClient) {}
+
+  // --- Lunch rule ---
+
+  getLunchSettings(): Observable<LunchSettings> {
+    return this.http.get<LunchSettings>(`${this.ADMIN_URL}/lunch-policy`);
+  }
+
+  /** Adds a rule from its start date on; a rule already starting that day is replaced. */
+  setLunchPolicy(policy: LunchPolicy): Observable<LunchSettings> {
+    return this.http.post<LunchSettings>(`${this.ADMIN_URL}/lunch-policy`, policy);
+  }
+
+  /** The rule in force today for the signed-in worker's company; null when there is none. */
+  getOwnLunchPolicy(): Observable<LunchPolicy | null> {
+    return this.http.get<LunchPolicy | null>(`${environment.apiUrl}/worker/lunch-policy`);
+  }
+
+  // --- Other income and deductions for 1099 contractors ---
+
+  listAdjustments(startDate: string, endDate: string, workerId?: number | null): Observable<PayAdjustment[]> {
+    let params = new HttpParams().set('startDate', startDate).set('endDate', endDate);
+    if (workerId) {
+      params = params.set('workerId', workerId);
+    }
+    return this.http.get<PayAdjustment[]>(`${this.ADMIN_URL}/pay-adjustments`, { params });
+  }
+
+  createAdjustment(adjustment: PayAdjustment): Observable<PayAdjustment> {
+    return this.http.post<PayAdjustment>(`${this.ADMIN_URL}/pay-adjustments`, adjustment);
+  }
+
+  deleteAdjustment(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.ADMIN_URL}/pay-adjustments/${id}`);
+  }
+
+  // --- Form 1099-NEC ---
+
+  nec1099Report(year: number): Observable<Nec1099Report> {
+    const params = new HttpParams().set('year', year);
+    return this.http.get<Nec1099Report>(`${this.ADMIN_URL}/year-end/1099-nec`, { params });
+  }
+
+  /** Copy B and Copy 2 for the recipient, with the amounts confirmed on screen. Nothing is saved. */
+  downloadNec1099(request: Nec1099PdfRequest): Observable<Blob> {
+    return this.http.post(`${this.ADMIN_URL}/year-end/1099-nec/pdf`, request, { responseType: 'blob' });
+  }
 
   // --- Administrator: settings ---
 
