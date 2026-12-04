@@ -3,15 +3,18 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { WorkLocation } from '../../../core/models/work-location.models';
 import { WorkLocationService } from '../../../core/services/work-location'; 
+import { ScanSignModalComponent } from './scan-sign-modal';
 
 @Component({
   selector: 'app-location-list',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, ScanSignModalComponent],
   templateUrl: './location-list.html',
 })
 export class LocationListComponent implements OnInit {
   public locations = signal<WorkLocation[]>([]);
+  // Workplace whose scan sign is open
+  public signLocation = signal<WorkLocation | null>(null);
 
   constructor(private locationService: WorkLocationService) {}
 

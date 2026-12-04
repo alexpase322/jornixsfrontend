@@ -28,6 +28,9 @@ export const serverRoutes: ServerRoute[] = [
     path: 'reset-password',
     renderMode: RenderMode.Client
   },
+  // Scan signs: the token is not known at build time
+  { path: 's/:token', renderMode: RenderMode.Client },
+  { path: 'admin/attention', renderMode: RenderMode.Client },
   // W-2 payroll: everything here depends on the signed-in user's data
   { path: 'admin/workers/:id/w4', renderMode: RenderMode.Client },
   { path: 'admin/reports/year-end', renderMode: RenderMode.Client },

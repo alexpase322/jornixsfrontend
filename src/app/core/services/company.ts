@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { CompanyInfo, UpdateCompanyRequest } from '../models/company.models';
+import { CompanyInfo, CompanyTimeZone, UpdateCompanyRequest } from '../models/company.models';
 
 @Injectable({
   providedIn: 'root'
@@ -18,6 +18,14 @@ export class CompanyService {
 
   updateCompanyInfo(data: UpdateCompanyRequest): Observable<CompanyInfo> {
     return this.http.put<CompanyInfo>(this.COMPANY_URL, data);
+  }
+
+  getTimeZone(): Observable<CompanyTimeZone> {
+    return this.http.get<CompanyTimeZone>(`${this.COMPANY_URL}/time-zone`);
+  }
+
+  setTimeZone(timeZone: string): Observable<CompanyTimeZone> {
+    return this.http.put<CompanyTimeZone>(`${this.COMPANY_URL}/time-zone`, { timeZone });
   }
 
   uploadLogo(file: File): Observable<{ logoUrl: string }> {

@@ -8,6 +8,7 @@ import { PayrollReport } from '../models/auth.models';
 import { HttpParams } from '@angular/common/http';
 import { ConsolidatedPayrollReport } from '../models/admin.models';
 import { DetailedPayrollReport } from '../models/admin.models';
+import { LinkedPhone, TimeAlert } from '../models/admin.models';
 import { TimeLog } from '../models/timelog.models'; // Y este también
 import { WorkerType } from '../models/payroll.models';
 
@@ -110,5 +111,21 @@ export class AdminService {
 
   deleteTimeLog(id: number): Observable<void> {
     return this.http.delete<void>(`${this.ADMIN_URL}/timelogs/${id}`);
+  }
+
+  getTimeAlerts(): Observable<TimeAlert[]> {
+    return this.http.get<TimeAlert[]>(`${this.ADMIN_URL}/time-alerts`);
+  }
+
+  resolveTimeAlert(id: number): Observable<void> {
+    return this.http.post<void>(`${this.ADMIN_URL}/time-alerts/${id}/resolve`, {});
+  }
+
+  getWorkerPhones(workerId: number): Observable<LinkedPhone[]> {
+    return this.http.get<LinkedPhone[]>(`${this.ADMIN_URL}/workers/${workerId}/phones`);
+  }
+
+  signOutWorkerPhones(workerId: number): Observable<void> {
+    return this.http.delete<void>(`${this.ADMIN_URL}/workers/${workerId}/phones`);
   }
 }

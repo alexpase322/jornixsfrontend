@@ -24,6 +24,8 @@
     </div>
   </form>
 
+  <p *ngIf="errorMessage()" role="alert" class="px-5 py-3 text-sm text-red-300 sm:px-6">{{ errorMessage() }}</p>
+
   <div class="overflow-x-auto">
     <table class="ui-table">
       <thead>
@@ -53,6 +55,9 @@
             </p>
           </td>
           <td class="space-x-2 whitespace-nowrap text-right sm:pr-6">
+            <button *ngIf="canSubmit(ts)" type="button" (click)="submit(ts)" class="ui-btn ui-btn-primary ui-btn-sm">
+              Submit week
+            </button>
             <button *ngIf="userRole() === 'ROLE_TRABAJADOR' && ts.status === 'REJECTED'" type="button" (click)="resubmit(ts.timesheetId)"
                     class="ui-btn ui-btn-secondary ui-btn-sm">
               Reopen for editing

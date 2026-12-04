@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/scan-api/:path*", "destination": "https://jornixs-backend.onrender.com/api/scan/:path*" },
+    { "source": "/s/:path*", "destination": "/index.csr.html" }
+  ],
+  "headers": [
+    {
+      "source": "/s/:path*",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "X-Robots-Tag", "value": "noindex" }
+      ]
+    }
+  ]
+}

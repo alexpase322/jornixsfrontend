@@ -1,0 +1,54 @@
+<header class="ui-page-header">
+  <div>
+    <p class="ui-eyebrow">Time records</p>
+    <h1 class="ui-title">Needs attention</h1>
+    <p class="ui-subtitle">Records to check before you approve hours. Correct the time in the worker's report if needed, then mark it as resolved.</p>
+  </div>
+</header>
+
+<div class="ui-card">
+  <div *ngIf="loadError()" class="ui-alert ui-alert-error m-5" role="alert">{{ loadError() }}</div>
+  <div *ngIf="isLoading()" class="ui-empty flex items-center justify-center gap-3" role="status"><span class="ui-spinner" aria-hidden="true"></span> Loading...</div>
+
+  <div *ngIf="!isLoading() && !loadError()" class="overflow-x-auto">
+    <table class="ui-table">
+      <thead>
+        <tr>
+          <th class="sm:pl-6">Worker</th>
+          <th>What happened</th>
+          <th>Day</th>
+          <th>Workplace</th>
+          <th class="text-right sm:pr-6"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (alert of alerts(); track alert.id ?? 'open-' + alert.workerId + '-' + alert.type + '-' + alert.date) {
+          <tr>
+            <td class="font-medium text-white sm:pl-6">{{ alert.workerName }}</td>
+            <td>
+              <span class="ui-badge" [ngClass]="alert.resolvable ? 'ui-badge-warning' : 'ui-badge-danger'">{{ label(alert.type) }}</span>
+              <p *ngIf="alert.detail" class="mt-1 max-w-md text-xs text-mist-400">{{ alert.detail }}</p>
+              <p *ngIf="!alert.resolvable" class="mt-1 max-w-md text-xs text-mist-400">This shift is still open. It leaves the list when the clock-out is added.</p>
+            </td>
+            <td class="whitespace-nowrap">
+              <span class="font-mono">{{ alert.date ? (alert.date | date:'MM/dd/yyyy') : '--' }}</span>
+              <p *ngIf="alert.createdAt" class="mt-1 text-xs text-mist-400">Noted {{ formatDateTime(alert.createdAt) }}</p>
+            </td>
+            <td class="text-mist-300">{{ alert.workplaceName || '--' }}</td>
+            <td class="space-x-2 whitespace-nowrap text-right sm:pr-6">
+              <a [routerLink]="['/admin/reports/detailed', alert.workerId]" [queryParams]="weekOf(alert)" class="ui-btn ui-btn-secondary ui-btn-sm">See report</a>
+              <button *ngIf="alert.resolvable && alert.id !== null" type="button" (click)="resolve(alert)" [disabled]="resolvingId() !== null"
+                      [attr.aria-label]="'Resolve: ' + label(alert.type) + ', ' + alert.workerName" class="ui-btn ui-btn-success ui-btn-sm">
+                {{ resolvingId() === alert.id ? 'Resolving...' : 'Resolve' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="ui-empty">Nothing needs your attention.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

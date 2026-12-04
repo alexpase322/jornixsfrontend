@@ -123,3 +123,25 @@ export interface DetailedPayrollReport {
   totalDeductions: number;
   netPay: number;
 }
+
+/** Something about a worker's time that an administrator should look at. */
+export interface TimeAlert {
+  // Null for a shift that is still open: it leaves the list when it is corrected
+  id: number | null;
+  type: string;
+  workerId: number;
+  workerName: string;
+  workplaceName: string | null;
+  date: string | null;
+  createdAt: string | null;
+  detail: string | null;
+  resolvable: boolean;
+}
+
+/** A phone that records time without asking for the password. */
+export interface LinkedPhone {
+  id: number;
+  label: string | null;
+  createdAt: string;
+  lastUsedAt: string | null;
+}

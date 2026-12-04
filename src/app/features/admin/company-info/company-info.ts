@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CompanyService } from '../../../core/services/company';
 import { PaymentService } from '../../../core/services/payment';
 import { NotificationService } from '../../../core/services/notification';
@@ -10,6 +10,7 @@ import { PayrollService } from '../../../core/services/payroll';
 import { LunchPolicy, LunchSettings } from '../../../core/models/payroll.models';
 import { DatePickerDirective, toIso } from '../../../shared/directives/date-picker';
 import { apiErrorMessage } from '../../../shared/utils/download';
+import { suggestedTimeZone, timeZoneGroups } from '../../../shared/utils/time-zones';
 
 @Component({
   selector: 'app-company-info',
@@ -30,6 +31,14 @@ export class CompanyInfoComponent implements OnInit {
   isSavingLunch = signal(false);
   lunchError = signal<string | null>(null);
   readonly today = toIso(new Date());
+
+  // Time zone that decides the day and week of each shift
+  timeZone = new FormControl(suggestedTimeZone(), { nonNullable: true });
+  savedTimeZone = signal<string | null>(null);
+  timeZoneGroups = signal(timeZoneGroups());
+  isTimeZoneLoaded = signal(false);
+  isSavingTimeZone = signal(false);
+  timeZoneError = signal<string | null>(null);
 
   companyForm: FormGroup;
   companyInfo = signal<CompanyInfo | null>(null);
@@ -58,6 +67,35 @@ export class CompanyInfoComponent implements OnInit {
     this.payrollService.getLunchSettings().subscribe({
       next: settings => this.applyLunchSettings(settings),
       error: () => this.lunchSettings.set({ current: null, history: [] })
+    });
+    this.companyService.getTimeZone().subscribe({
+      next: ({ timeZone }) => this.applyTimeZone(timeZone),
+      error: async err => this.timeZoneError.set(await apiErrorMessage(err, 'The time zone could not be loaded.'))
+    });
+  }
+
+  private applyTimeZone(timeZone: string | null): void {
+    this.savedTimeZone.set(timeZone);
+    this.timeZoneGroups.set(timeZoneGroups(timeZone));
+    if (timeZone) {
+      this.timeZone.setValue(timeZone);
+    }
+    this.isTimeZoneLoaded.set(true);
+  }
+
+  saveTimeZone(): void {
+    this.timeZoneError.set(null);
+    this.isSavingTimeZone.set(true);
+    this.companyService.setTimeZone(this.timeZone.value).subscribe({
+      next: ({ timeZone }) => {
+        this.applyTimeZone(timeZone);
+        this.isSavingTimeZone.set(false);
+        this.notificationService.success('Time zone saved');
+      },
+      error: async err => {
+        this.isSavingTimeZone.set(false);
+        this.timeZoneError.set(await apiErrorMessage(err, 'The time zone could not be saved. Please try again.'));
+      }
     });
   }
 

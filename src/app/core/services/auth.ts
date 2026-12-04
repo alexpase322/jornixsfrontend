@@ -84,6 +84,11 @@ export class AuthService {
     return null;
   }
   
+  /** The token of a worker session that has not expired, or null. */
+  workerToken(): string | null {
+    return this.getRoleFromToken() === 'ROLE_TRABAJADOR' ? this.getToken() : null;
+  }
+
   // --- ESTE ES EL MÉTODO CLAVE CORREGIDO ---
   private getRoleFromToken(): string | null {
     const token = this.getToken();

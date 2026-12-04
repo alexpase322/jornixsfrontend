@@ -26,6 +26,9 @@ export const routes: Routes = [
   { path: 'reset-password', loadComponent: () => import('./auth/reset-password/reset-password').then(m => m.ResetPasswordComponent), title: 'Reset Password — Jornixs' },
   { path: 'payment/success', loadComponent: () => import('./features/payment/payment-success/payment-success').then(m => m.PaymentSuccess), title: 'Payment Successful — Jornixs' },
 
+  // Scan sign of a workplace (QR or NFC): opened on the worker's phone, without any layout
+  { path: 's/:token', loadComponent: () => import('./features/scan/scan').then(m => m.ScanComponent), title: 'Record your time — Jornixs' },
+
   // Worker routes
   {
     path: 'worker',
@@ -65,6 +68,7 @@ export const routes: Routes = [
       { path: 'locations/new', component: LocationForm, title: 'New Workplace — Jornixs', data: { breadcrumb: 'New Workplace' } },
       { path: 'locations/:id/edit', component: LocationForm, title: 'Edit Workplace — Jornixs', data: { breadcrumb: 'Edit Workplace' } },
       { path: 'approvals', component: TimesheetApprovalComponent, title: 'Timesheet Approvals — Jornixs', data: { breadcrumb: 'Approvals' } },
+      { path: 'attention', loadComponent: () => import('./features/admin/attention/attention').then(m => m.AttentionComponent), title: 'Needs Attention — Jornixs', data: { breadcrumb: 'Needs attention' } },
       { path: 'reports/detailed/:workerId', component: DetailedReportComponent, title: 'Detailed Report — Jornixs', data: { breadcrumb: 'Detailed Report' } },
       { path: 'company', component: CompanyInfoComponent, title: 'Company Settings — Jornixs', data: { breadcrumb: 'Company' } },
       { path: 'workers/:id/w4', loadComponent: () => import('./features/admin/worker-w4/worker-w4').then(m => m.WorkerW4Component), title: 'Form W-4 — Jornixs', data: { breadcrumb: 'Form W-4' } },

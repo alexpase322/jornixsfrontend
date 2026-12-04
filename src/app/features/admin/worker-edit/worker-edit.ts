@@ -5,10 +5,11 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { AdminService } from '../../../core/services/admin';
 import { WorkLocationService } from '../../../core/services/work-location';
 import { WorkLocation } from '../../../core/models/work-location.models'; // <-- Importar
-import { Worker } from '../../../core/models/admin.models';
+import { LinkedPhone, Worker } from '../../../core/models/admin.models';
 import { PayrollService } from '../../../core/services/payroll';
 import { NotificationService } from '../../../core/services/notification';
 import { apiErrorMessage, saveBlob } from '../../../shared/utils/download';
+import { formatUtcDateTime } from '../../../shared/utils/utc-time';
 
 @Component({
   selector: 'app-worker-edit',
@@ -22,6 +23,10 @@ export class WorkerEditComponent implements OnInit {
   locations = signal<WorkLocation[]>([]); // <-- Signal para las ubicaciones
   // The worker as saved in the database (the form may hold unsaved changes)
   worker = signal<Worker | null>(null);
+  // Phones that record time with the scan sign; null until loaded
+  phones = signal<LinkedPhone[] | null>(null);
+  isSigningOut = signal(false);
+  readonly formatDateTime = formatUtcDateTime;
 
   constructor(
     private fb: FormBuilder,
@@ -53,6 +58,7 @@ export class WorkerEditComponent implements OnInit {
         // El 'patchValue' asignará el workLocationId si existe
         this.editForm.patchValue(worker);
       });
+      this.loadPhones();
     }
   }
 
@@ -62,6 +68,31 @@ export class WorkerEditComponent implements OnInit {
         this.router.navigate(['/admin/workers']);
       });
     }
+  }
+
+  private loadPhones(): void {
+    this.adminService.getWorkerPhones(this.workerId).subscribe({
+      next: phones => this.phones.set(phones ?? []),
+      error: () => this.phones.set(null)
+    });
+  }
+
+  signOutPhones(): void {
+    if (!confirm('Sign out all phones of this worker? They will have to enter their password the next time they scan.')) {
+      return;
+    }
+    this.isSigningOut.set(true);
+    this.adminService.signOutWorkerPhones(this.workerId).subscribe({
+      next: () => {
+        this.isSigningOut.set(false);
+        this.phones.set([]);
+        this.notifications.success('All phones signed out');
+      },
+      error: async err => {
+        this.isSigningOut.set(false);
+        this.notifications.error(await apiErrorMessage(err, 'Could not sign out the phones.'));
+      }
+    });
   }
 
   downloadW4(): void {

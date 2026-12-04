@@ -1,0 +1,143 @@
+<div class="flex min-h-dvh flex-col bg-ink-950 px-5 py-6 text-mist-300">
+  <p class="sr-only" role="status" aria-live="polite">{{ announcement() }}</p>
+
+  <header class="mx-auto flex w-full max-w-md items-center gap-3">
+    <span class="block h-9 w-9 shrink-0 overflow-hidden rounded-[10px] ring-1 ring-white/15">
+      <img src="assets/Logo2.jpeg" alt="" width="36" height="36" class="h-full w-full scale-[1.32] object-cover">
+    </span>
+    <span class="min-w-0">
+      <span class="block text-base font-semibold tracking-tight text-white">Jornixs</span>
+      <span *ngIf="workplaceName() as place" class="block truncate text-sm text-mist-300">{{ place }}</span>
+    </span>
+  </header>
+
+  <main class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
+    @switch (phase()) {
+      @case ('loading') {
+        <div class="flex flex-col items-center gap-4 text-center text-lg text-mist-200">
+          <span class="ui-spinner !h-8 !w-8" aria-hidden="true"></span>
+          <p>{{ sign()?.signedIn ? 'Recording your time...' : 'One moment...' }}</p>
+        </div>
+      }
+
+      @case ('confirm') {
+        <h1 class="ui-title">Record your time?</h1>
+        <p class="mt-3 text-base">You are signed in as <span class="font-semibold text-white">{{ workerName() }}</span> at {{ workplaceName() }}. Nothing has been recorded yet.</p>
+        <button type="button" (click)="scan()" [disabled]="busy()" class="ui-btn ui-btn-primary mt-7 min-h-[3.75rem] w-full text-lg">Record my time</button>
+        <ng-container *ngTemplateOutlet="switchLink"></ng-container>
+      }
+
+      @case ('signIn') {
+        <h1 class="ui-title">Sign in to record your time</h1>
+        <p *ngIf="sign() as s" class="mt-3 text-base">{{ s.companyName }}, {{ s.workplaceName }}. This phone will remember you, so you only do this once.</p>
+
+        <form [formGroup]="signInForm" (ngSubmit)="signIn()" class="mt-7" novalidate>
+          <label for="scan-email" class="ui-label">E-mail</label>
+          <input id="scan-email" type="email" formControlName="email" class="form-input" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false">
+          <p *ngIf="signInForm.get('email')?.invalid && signInForm.get('email')?.touched" class="ui-field-error">Enter a valid e-mail address.</p>
+
+          <label for="scan-password" class="ui-label mt-5">Password</label>
+          <div class="relative">
+            <input id="scan-password" [type]="showPassword() ? 'text' : 'password'" formControlName="password" class="form-input !pr-16" autocomplete="current-password">
+            <button type="button" (click)="showPassword.set(!showPassword())" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                    class="ui-focus absolute inset-y-0 right-0 inline-flex w-14 items-center justify-center rounded-r-lg text-sm font-medium text-mist-300">
+              {{ showPassword() ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+          <p *ngIf="signInForm.get('password')?.invalid && signInForm.get('password')?.touched" class="ui-field-error">Enter your password.</p>
+
+          <div *ngIf="errorMessage()" class="ui-alert ui-alert-error mt-5" role="alert">{{ errorMessage() }}</div>
+
+          <button type="submit" [disabled]="busy()" class="ui-btn ui-btn-primary mt-7 min-h-[3.75rem] w-full text-lg">
+            <span *ngIf="busy()" class="ui-spinner" aria-hidden="true"></span>
+            {{ busy() ? 'Signing in...' : 'Sign in and record' }}
+          </button>
+        </form>
+
+        <div class="mt-4 flex flex-col items-center gap-1">
+          <button *ngIf="canCancelSwitch()" type="button" (click)="cancelSwitch()" [disabled]="busy()" class="ui-btn ui-btn-ghost w-full">Cancel</button>
+          <a routerLink="/forgot-password" class="ui-focus inline-flex min-h-[2.75rem] items-center rounded-md px-3 text-sm font-medium text-accent-300">Forgot your password?</a>
+        </div>
+      }
+
+      @case ('choose') {
+        <h1 class="ui-title">{{ workerName() }}, what are you doing?</h1>
+        <p *ngIf="result()?.notice as notice" class="ui-alert ui-alert-warning mt-4 !text-base">{{ notice }}</p>
+        <div class="mt-6 space-y-3">
+          @for (choice of result()?.choices; track choice; let first = $first) {
+            <button type="button" (click)="choose(choice)" [disabled]="busy()"
+                    class="ui-btn min-h-[4rem] w-full !whitespace-normal py-3 text-lg" [ngClass]="first ? 'ui-btn-primary' : 'ui-btn-secondary'">
+              {{ choiceLabels[choice] || choice }}
+            </button>
+          }
+        </div>
+        <ng-container *ngTemplateOutlet="stepError"></ng-container>
+        <ng-container *ngTemplateOutlet="switchLink"></ng-container>
+      }
+
+      @case ('result') {
+        <section class="rounded-2xl px-5 py-8 text-center text-ink-950 shadow-float" [ngClass]="resultClass()">
+          <p *ngIf="result()?.status === 'ALREADY_RECORDED' && result()?.eventType" class="mb-2 text-base font-semibold">Already recorded</p>
+          <h1 class="text-3xl font-bold tracking-tight">{{ headline() }}</h1>
+          <p *ngIf="localTime()" class="mt-3 text-6xl font-bold leading-none tracking-tight">{{ localTime() }}</p>
+          <p *ngIf="localDate()" class="mt-3 text-base font-medium">{{ localDate() }}</p>
+          <p class="mt-5 text-xl font-semibold">{{ workerName() }}</p>
+          <p class="text-base font-medium">{{ workplaceName() }}</p>
+          <p *ngIf="result()?.lunchMinutes != null" class="mt-4 text-lg font-semibold">Lunch: {{ formatMinutes(result()!.lunchMinutes!) }}</p>
+          <p *ngIf="result()?.shiftMinutes != null" class="mt-4 text-lg font-semibold">Worked this shift: {{ formatMinutes(result()!.shiftMinutes!) }}</p>
+        </section>
+
+        <p *ngIf="result()?.notice as notice" class="ui-alert ui-alert-warning mt-4 !text-base">{{ notice }}</p>
+
+        <div *ngIf="result()?.fixes?.length" class="mt-6">
+          <p class="text-sm">Not right? You can change it now:</p>
+          <div class="mt-2 space-y-2.5">
+            @for (fix of result()?.fixes; track fix) {
+              <button type="button" (click)="applyFix(fix)" [disabled]="busy()" class="ui-btn ui-btn-secondary min-h-[3rem] w-full !whitespace-normal py-2.5 text-base">
+                {{ fixLabels[fix] || fix }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <ng-container *ngTemplateOutlet="stepError"></ng-container>
+        <p *ngIf="result()?.status === 'RECORDED'" class="mt-6 text-center text-sm">Your time is saved. If your phone asks for your location, it is kept with this record.</p>
+        <ng-container *ngTemplateOutlet="switchLink"></ng-container>
+      }
+
+      @case ('changed') {
+        <h1 class="ui-title">Your time changed in the meantime</h1>
+        <p class="mt-3 text-base">Nothing was recorded just now, because your last record is not the one this screen was showing. Scan again: point your camera at the sign, or touch it with your phone.</p>
+      }
+
+      @case ('notFound') {
+        <h1 class="ui-title">This sign is no longer valid</h1>
+        <p class="mt-3 text-base">It may have been replaced by a new one. Nothing was recorded. Look for the current sign at your workplace or ask your administrator.</p>
+      }
+
+      @case ('error') {
+        <h1 class="ui-title">{{ canRetry() ? 'No connection' : 'Not recorded' }}</h1>
+        <div class="ui-alert ui-alert-error mt-4 !text-base" role="alert">{{ errorMessage() }}</div>
+        <button *ngIf="canRetry()" type="button" (click)="retry()" [disabled]="busy()" class="ui-btn ui-btn-primary mt-6 min-h-[3.75rem] w-full text-lg">Retry</button>
+      }
+
+      @case ('done') {
+        <h1 class="ui-title">Scan the sign to record your time</h1>
+        <p class="mt-3 text-base">Point your phone's camera at the sign of your workplace, or touch it with your phone. Opening this page again does not record anything.</p>
+      }
+    }
+  </main>
+</div>
+
+<ng-template #stepError>
+  <div *ngIf="errorMessage()" class="mt-5" role="alert">
+    <div class="ui-alert ui-alert-error !text-base">{{ errorMessage() }}</div>
+    <button *ngIf="canRetry()" type="button" (click)="retry()" [disabled]="busy()" class="ui-btn ui-btn-primary mt-3 min-h-[3rem] w-full text-base">Retry</button>
+  </div>
+</ng-template>
+
+<ng-template #switchLink>
+  <button *ngIf="workerName() as name" type="button" (click)="switchUser()" [disabled]="busy()" class="ui-btn ui-btn-ghost mt-6 w-full !whitespace-normal">
+    Not {{ name }}? Switch user
+  </button>
+</ng-template>

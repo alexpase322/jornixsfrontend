@@ -14,3 +14,10 @@ export interface CreateOrUpdateLocationRequest {
   longitude: number;
   geofenceRadiusMeters: number;
 }
+
+/** Scan sign of a workplace. url is null until it is created. */
+export interface LocationSign {
+  url: string | null;
+  createdAt: string | null;
+  timeZone: string | null;
+}
