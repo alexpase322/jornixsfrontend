@@ -30,6 +30,13 @@ export interface ScanResult {
   notice: string | null;
 }
 
+/** Where the phone is when it clocks in. */
+export interface ScanPosition {
+  latitude: number;
+  longitude: number;
+  accuracy: number;
+}
+
 export interface ScanLocation {
   timeLogId: number;
   latitude?: number;

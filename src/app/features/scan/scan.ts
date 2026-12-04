@@ -7,10 +7,16 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../core/services/auth';
 import { ScanService, newScanId } from '../../core/services/scan';
-import { FixAction, PunchAction, ScanLocation, ScanResult, ScanSign } from '../../core/models/scan.models';
+import { FixAction, PunchAction, ScanLocation, ScanPosition, ScanResult, ScanSign } from '../../core/models/scan.models';
 import { parseUtc } from '../../shared/utils/utc-time';
 
-type Phase = 'loading' | 'confirm' | 'signIn' | 'choose' | 'result' | 'changed' | 'notFound' | 'error' | 'done';
+type Phase = 'loading' | 'locating' | 'confirm' | 'signIn' | 'choose' | 'result' | 'location' | 'changed' | 'notFound' | 'error' | 'done';
+
+/** Why a clock-in was not accepted where the phone is. */
+type LocationProblem = 'denied' | 'unavailable' | 'outside' | 'notPrecise';
+
+/** One step that can record time; repeated with the position when the API asks for it. */
+type Step = (position?: ScanPosition) => Observable<ScanResult>;
 
 /** Address shown once a scan is answered: reloading it records nothing. */
 const DONE = 'done';
@@ -21,6 +27,11 @@ const RESULT_LIFETIME_MS = 10 * 60 * 1000;
 const LOCATION_TIMEOUT_MS = 6000;
 // The 6 seconds above only start once the permission question is answered
 const LOCATION_PROMPT_TIMEOUT_MS = 45000;
+// To clock in: a precise position first, then whatever the phone can give
+const CLOCK_IN_PRECISE: PositionOptions = { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 };
+const CLOCK_IN_ROUGH: PositionOptions = { enableHighAccuracy: false, timeout: 10000, maximumAge: 10000 };
+const CLOCK_IN_LOCATION_TIMEOUT_MS = 75000;
+const PERMISSION_DENIED = 1;
 
 const NETWORK_ERROR = 'We could not reach Jornixs. Check your connection and try again.';
 
@@ -43,6 +54,7 @@ export class ScanComponent implements OnInit, OnDestroy {
 
   private token = '';
   private started = false;
+  private destroyed = false;
   private previousRobots: string | null = null;
   private answeredAt = 0;
   private locatedLogs = new Set<number>();
@@ -59,11 +71,21 @@ export class ScanComponent implements OnInit, OnDestroy {
   canRetry = signal(false);
   canCancelSwitch = signal(false);
   showPassword = signal(false);
+  locationProblem = signal<LocationProblem>('unavailable');
+  // What the API answered about the place
+  locationMessage = signal<string | null>(null);
 
   signInForm = inject(FormBuilder).nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
   });
+
+  readonly locationTitles: Record<LocationProblem, string> = {
+    denied: 'Allow your location to clock in',
+    unavailable: 'We could not find your location',
+    outside: 'You are not at the workplace',
+    notPrecise: 'Your location is not precise enough',
+  };
 
   readonly choiceLabels: Record<PunchAction, string> = {
     CLOCK_IN: 'Clock in',
@@ -115,6 +137,8 @@ export class ScanComponent implements OnInit, OnDestroy {
     const result = this.result();
     switch (this.phase()) {
       case 'loading': return 'Loading';
+      case 'locating': return 'Checking your location. Allow it if your phone asks.';
+      case 'location': return `${this.locationTitles[this.locationProblem()]}. ${this.locationMessage() ?? ''} Nothing was recorded.`;
       case 'confirm': return 'Tap the button to record your time.';
       case 'signIn': return 'Sign in to record your time.';
       case 'choose': return `${result?.workerName}, choose what to record. ${result?.notice ?? ''}`;
@@ -142,6 +166,7 @@ export class ScanComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     if (this.previousRobots) {
       this.meta.updateTag({ name: 'robots', content: this.previousRobots });
     } else {
@@ -235,12 +260,12 @@ export class ScanComponent implements OnInit, OnDestroy {
 
   scan(): void {
     const scanId = newScanId();
-    this.runStep(() => this.scanService.scan(this.token, scanId), 'loading');
+    this.runStep(position => this.scanService.scan(this.token, scanId, position), 'loading');
   }
 
   choose(action: PunchAction): void {
     const scanId = newScanId();
-    this.runStep(() => this.scanService.punch(this.token, scanId, action));
+    this.runStep(position => this.scanService.punch(this.token, scanId, action, position));
   }
 
   applyFix(action: FixAction): void {
@@ -255,7 +280,7 @@ export class ScanComponent implements OnInit, OnDestroy {
     this.retryCall?.();
   }
 
-  private runStep(call: () => Observable<ScanResult>, phase?: Phase): void {
+  private runStep(call: Step, phase?: Phase): void {
     if (this.busy()) return;
     this.busy.set(true);
     this.errorMessage.set(null);
@@ -268,8 +293,44 @@ export class ScanComponent implements OnInit, OnDestroy {
         this.busy.set(false);
         this.showAnswer(result);
       },
-      error: err => this.handleError(err, () => this.runStep(call, phase)),
+      error: err => {
+        if (this.errorCode(err) === 'LOCATION_REQUIRED') {
+          this.busy.set(false);
+          this.runStepHere(call);
+        } else {
+          this.handleError(err, () => this.runStep(call, phase));
+        }
+      },
     });
+  }
+
+  /** Clocking in is only accepted at the workplace: finds the phone and repeats the step with its position. */
+  private runStepHere(call: Step): void {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.errorMessage.set(null);
+    this.canRetry.set(false);
+    this.phase.set('locating');
+    this.retryCall = () => this.runStepHere(call);
+    this.locate(
+      position => call(position).subscribe({
+        next: result => {
+          this.busy.set(false);
+          this.showAnswer(result);
+        },
+        error: err => this.handleError(err, () => this.runStepHere(call)),
+      }),
+      problem => {
+        this.busy.set(false);
+        this.showLocationProblem(problem);
+      }
+    );
+  }
+
+  private showLocationProblem(problem: LocationProblem, message: string | null = null): void {
+    this.locationProblem.set(problem);
+    this.locationMessage.set(message);
+    this.phase.set('location');
   }
 
   private showAnswer(result: ScanResult): void {
@@ -280,6 +341,10 @@ export class ScanComponent implements OnInit, OnDestroy {
     this.result.set(result);
     this.phase.set(result.status === 'CHOOSE' ? 'choose' : 'result');
     if (result.status !== 'CHOOSE' && result.timeLogId != null) {
+      if (result.eventType === 'INGRESO') {
+        // Accepted with its position
+        this.locatedLogs.add(result.timeLogId);
+      }
       this.reportLocation(result.timeLogId);
     }
   }
@@ -287,7 +352,7 @@ export class ScanComponent implements OnInit, OnDestroy {
   private handleError(err: unknown, retryCall: () => void): void {
     this.busy.set(false);
     const response = err instanceof HttpErrorResponse ? err : null;
-    const code = response?.error?.code;
+    const code = this.errorCode(err);
 
     if (this.isNetworkError(err)) {
       this.retryCall = retryCall;
@@ -295,6 +360,12 @@ export class ScanComponent implements OnInit, OnDestroy {
       this.showError(NETWORK_ERROR);
     } else if (response?.status === 404) {
       this.phase.set('notFound');
+    } else if (code === 'OUTSIDE_AREA') {
+      this.showLocationProblem('outside', response?.error?.message);
+    } else if (code === 'LOCATION_NOT_PRECISE') {
+      this.showLocationProblem('notPrecise', response?.error?.message);
+    } else if (code === 'LOCATION_REQUIRED') {
+      this.showLocationProblem('unavailable');
     } else if (code === 'STATE_CHANGED') {
       this.phase.set('changed');
     } else if (response?.status === 401) {
@@ -312,6 +383,10 @@ export class ScanComponent implements OnInit, OnDestroy {
     if (!this.hasAnswer()) {
       this.phase.set('error');
     }
+  }
+
+  private errorCode(err: unknown): string | undefined {
+    return err instanceof HttpErrorResponse ? err.error?.code : undefined;
   }
 
   /** No answer from the API: offline, timed out, or the server or a proxy failed. */
@@ -385,7 +460,43 @@ export class ScanComponent implements OnInit, OnDestroy {
     this.phase.set(this.phaseBeforeSwitch);
   }
 
-  // --- Location: asked after the time is recorded, never blocks the answer ---
+  // --- Location to clock in: needed before the time is recorded ---
+
+  private locate(found: (position: ScanPosition) => void, failed: (problem: LocationProblem) => void): void {
+    if (!navigator.geolocation) {
+      failed('unavailable');
+      return;
+    }
+    let finished = false;
+    const finish = (action: () => void) => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(limit);
+      if (!this.destroyed) {
+        action();
+      }
+    };
+    // The permission question can stay unanswered
+    const limit = setTimeout(() => finish(() => failed('unavailable')), CLOCK_IN_LOCATION_TIMEOUT_MS);
+    const success = ({ coords }: GeolocationPosition) =>
+      finish(() => found({ latitude: coords.latitude, longitude: coords.longitude, accuracy: coords.accuracy }));
+    const failure = (error: GeolocationPositionError) =>
+      finish(() => failed(error.code === PERMISSION_DENIED ? 'denied' : 'unavailable'));
+
+    navigator.geolocation.getCurrentPosition(
+      success,
+      error => {
+        if (error.code === PERMISSION_DENIED) {
+          failure(error);
+        } else {
+          navigator.geolocation.getCurrentPosition(success, failure, CLOCK_IN_ROUGH);
+        }
+      },
+      CLOCK_IN_PRECISE
+    );
+  }
+
+  // --- Location of the other records: asked after the time is recorded, never blocks the answer ---
 
   private reportLocation(timeLogId: number): void {
     if (this.locatedLogs.has(timeLogId)) return;

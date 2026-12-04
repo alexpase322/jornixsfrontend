@@ -27,8 +27,11 @@ C. Rotating QR / secure NFC. Best against copied links; needs a tablet or specia
 ## Defaults taken (owner may change)
 
 1. One smart sign; the phone asks "Start lunch / Clock out" while working. Two-code poster: later.
-2. Location missing or outside the radius on a scan: **record and flag**, never block. The existing
-   dashboard clock-in button keeps today's hard geofence.
+2. Location (changed by the owner on 2026-12-03, "necesito que ahí me valide también la geolocalización"):
+   a **clock-in** by scan is refused outside the radius of the scanned workplace or without a location, as the
+   dashboard button does; up to 100 m of the phone's margin of error count for the worker. **Lunch and
+   clock-out** are always recorded, and flagged when they are outside or without location, so worked time is
+   never lost.
 3. Workers keep today's self-correction, but each one shows in "Needs attention".
 4. A worker may scan at any workplace of their own company.
 5. Open shift older than 16 h = forgotten clock-out.
@@ -119,9 +122,11 @@ Scan (public path, backend `/api/scan`, browser `/scan-api`), `Cache-Control: no
   403 `WRONG_COMPANY`, 429 `TOO_MANY_ATTEMPTS`.
 - `POST /{token}/link` with `Authorization: Bearer <worker JWT>` → same as sign-in (silent linking when the
   browser already has a worker session); 401 otherwise.
-- `POST /{token}/scan` `{ scanId }` → ScanResult
-- `POST /{token}/punch` `{ scanId, action }` → ScanResult; action ∈ CLOCK_IN, START_LUNCH, END_LUNCH,
+- `POST /{token}/scan` `{ scanId, position? }` → ScanResult; position = `{ latitude, longitude, accuracy }`
+- `POST /{token}/punch` `{ scanId, action, position? }` → ScanResult; action ∈ CLOCK_IN, START_LUNCH, END_LUNCH,
   CLOCK_OUT, LEAVE_FROM_LUNCH; 409 `STATE_CHANGED` when no longer allowed.
+- A scan or punch that clocks in without being at the workplace: 409 `LOCATION_REQUIRED`, `OUTSIDE_AREA` or
+  `LOCATION_NOT_PRECISE`. Nothing is stored, so the same `scanId` is repeated with a position.
 - `POST /{token}/fix` `{ scanId, timeLogId, action }` → ScanResult; action ∈ FORGOT_CLOCK_IN,
   LEAVE_FROM_LUNCH, CHANGE_TO_LUNCH, CHANGE_TO_CLOCK_OUT.
 - `POST /{token}/location` `{ timeLogId, latitude?, longitude?, accuracy?, denied? }` → 204. Once per log.
@@ -161,7 +166,7 @@ Sign URL = `${frontend.base.url}/s/<token>`.
 - `/s/:token` (no layout, loads alone, noindex): phone-first. Sign-in form → result in large text with
   colour, "Not <name>? Switch user". After a scan is answered the address is replaced with `/s/done`, so a
   restored or reloaded tab cannot punch; `/s/done` opened directly says "Scan the sign to record your time".
-  Location is asked **after** the punch is recorded.
+  Location is asked **before** a clock-in and **after** any other record.
 - Workplaces: button "Scan sign" → modal: time zone (first time), QR, link, Copy, Download printable sign,
   Replace link (confirm), short NFC instructions (NFC Tools → Write → URL).
 - Admin dashboard: "Needs attention" card with count → `/admin/attention` list with Resolve and link to the

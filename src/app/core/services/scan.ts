@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, timeout } from 'rxjs';
-import { FixAction, PunchAction, ScanLocation, ScanResult, ScanSign } from '../models/scan.models';
+import { FixAction, PunchAction, ScanLocation, ScanPosition, ScanResult, ScanSign } from '../models/scan.models';
 
 /**
  * Scan sign calls. They go to this same site (/scan-api is proxied to the API) so the cookie
@@ -31,12 +31,13 @@ export class ScanService {
     return this.post<ScanSign>(`${this.url(token)}/link`, {}, this.headers.set('Authorization', `Bearer ${jwt}`));
   }
 
-  scan(token: string, scanId: string): Observable<ScanResult> {
-    return this.post<ScanResult>(`${this.url(token)}/scan`, { scanId });
+  /** The API asks for the position when the step is a clock-in (code LOCATION_REQUIRED). */
+  scan(token: string, scanId: string, position?: ScanPosition): Observable<ScanResult> {
+    return this.post<ScanResult>(`${this.url(token)}/scan`, { scanId, position });
   }
 
-  punch(token: string, scanId: string, action: PunchAction): Observable<ScanResult> {
-    return this.post<ScanResult>(`${this.url(token)}/punch`, { scanId, action });
+  punch(token: string, scanId: string, action: PunchAction, position?: ScanPosition): Observable<ScanResult> {
+    return this.post<ScanResult>(`${this.url(token)}/punch`, { scanId, action, position });
   }
 
   fix(token: string, scanId: string, timeLogId: number, action: FixAction): Observable<ScanResult> {
