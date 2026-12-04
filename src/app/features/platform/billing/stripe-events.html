@@ -1,0 +1,93 @@
+<section class="ui-card" aria-labelledby="events-title">
+  <div class="flex flex-col gap-4 border-b border-white/[0.08] px-5 py-4 sm:px-6 md:flex-row md:items-end md:justify-between">
+    <div>
+      <h2 id="events-title" class="ui-h3">Stripe events</h2>
+      <p class="mt-1 max-w-2xl text-sm text-mist-400">What Stripe told Jornixs and what became of it. Ignored events needed nothing here.</p>
+    </div>
+    <div class="flex items-end gap-3">
+      <div class="flex-1 md:w-44 md:flex-none">
+        <label for="event-status" class="ui-label">Status</label>
+        <select #list id="event-status" class="form-input" (change)="setStatus(list.value)">
+          <option value="" [selected]="status() === null">All</option>
+          @for (item of statuses; track item) {
+            <option [value]="item" [selected]="status() === item">{{ label(item) }}</option>
+          }
+        </select>
+      </div>
+      <button type="button" (click)="load(result()?.page ?? 0)" [disabled]="isLoading()" class="ui-btn ui-btn-secondary">
+        <span *ngIf="isLoading() && result()" class="ui-spinner" aria-hidden="true"></span>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loadError()" class="p-5">
+    <div class="ui-alert ui-alert-error flex flex-wrap items-center justify-between gap-3" role="alert">
+      <span>{{ loadError() }}</span>
+      <button type="button" (click)="load(result()?.page ?? 0)" class="ui-btn ui-btn-secondary ui-btn-sm">Try again</button>
+    </div>
+  </div>
+  <div *ngIf="isLoading() && !result()" class="ui-empty flex items-center justify-center gap-3" role="status"><span class="ui-spinner" aria-hidden="true"></span> Loading...</div>
+
+  <ng-container *ngIf="!loadError() && result() as page">
+    <div class="overflow-x-auto transition-opacity" [class.opacity-60]="isLoading()" [attr.aria-busy]="isLoading()">
+      <table class="ui-table">
+        <caption class="sr-only">Stripe events</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="sm:pl-6">Received</th>
+            <th scope="col">Event</th>
+            <th scope="col">Customer</th>
+            <th scope="col">Result</th>
+            <th scope="col" class="text-right sm:pr-6"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of page.items; track row.id) {
+            <tr>
+              <td class="whitespace-nowrap font-mono text-xs text-mist-300 sm:pl-6">
+                {{ formatDateTime(row.receivedAt) }}
+                <p *ngIf="row.createdAt && formatDateTime(row.createdAt) !== formatDateTime(row.receivedAt)" class="mt-0.5 text-mist-400">Created {{ formatDateTime(row.createdAt) }}</p>
+              </td>
+              <td>
+                <span class="font-mono text-xs text-white">{{ row.type }}</span>
+                <p class="mt-0.5 font-mono text-xs text-mist-400">{{ row.eventId }}</p>
+              </td>
+              <td class="min-w-[11rem]">
+                @if (row.companyId !== null) {
+                  <a [routerLink]="['/platform/companies', row.companyId]" class="ui-link">{{ row.companyName || 'Company #' + row.companyId }}</a>
+                }
+                <p *ngIf="row.email" class="break-words text-xs text-mist-300">{{ row.email }}</p>
+                <p *ngIf="row.customerId" class="break-all font-mono text-xs text-mist-400">{{ row.customerId }}</p>
+                <span *ngIf="row.companyId === null && !row.email && !row.customerId" class="text-mist-400">--</span>
+              </td>
+              <td class="min-w-[14rem]">
+                <app-status-badge [status]="row.status" />
+                <span *ngIf="row.attempts > 1" class="ml-2 whitespace-nowrap text-xs text-mist-400">{{ row.attempts }} attempts</span>
+                <p *ngIf="row.error" class="mt-1 max-w-md break-words text-xs" [ngClass]="row.status === 'FAILED' ? 'text-red-200' : 'text-mist-400'">{{ row.error }}</p>
+              </td>
+              <td class="whitespace-nowrap text-right sm:pr-6">
+                @if (canRetry(row)) {
+                  <button type="button" (click)="askRetry(row)" [attr.aria-label]="'Retry the event ' + row.eventId" class="ui-btn ui-btn-secondary ui-btn-sm">Retry</button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="ui-empty">{{ status() ? 'No event has this status.' : 'No event has been received from Stripe.' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pager [page]="page.page" [size]="page.size" [total]="page.total" [disabled]="isLoading()" (pageChange)="load($event)" />
+  </ng-container>
+</section>
+
+@if (retrying(); as event) {
+  <app-confirm-dialog title="Retry event" [message]="'The event is read again from Stripe and processed as if it had just arrived: it can change the plan or the status of a company, record a payment, or send the invitation of a new customer.\nNothing changes in Stripe.'"
+    confirmLabel="Retry event" [askReason]="false" [busy]="isRetrying()" [error]="retryError()" (confirmed)="retry(event)" (closed)="retrying.set(null)">
+    <div class="ui-inset p-4 font-mono text-xs text-mist-200">
+      <p class="break-all text-white">{{ event.type }}</p>
+      <p class="mt-1 break-all">{{ event.eventId }}</p>
+    </div>
+  </app-confirm-dialog>
+}

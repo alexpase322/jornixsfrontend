@@ -1,0 +1,117 @@
+<div class="space-y-6">
+  <header class="ui-page-header !mb-0">
+    <div>
+      <p class="ui-eyebrow">Platform</p>
+      <h1 class="ui-title">Overview</h1>
+      <p class="ui-subtitle">Every company on Jornixs at a glance.</p>
+    </div>
+    <div>
+      <button type="button" (click)="load()" [disabled]="isLoading()" class="ui-btn ui-btn-secondary">
+        <span *ngIf="isLoading() && overview()" class="ui-spinner" aria-hidden="true"></span>
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <div *ngIf="loadError()" class="ui-alert ui-alert-error flex flex-wrap items-center justify-between gap-3" role="alert">
+    <span>{{ loadError() }}</span>
+    <button type="button" (click)="load()" class="ui-btn ui-btn-secondary ui-btn-sm">Try again</button>
+  </div>
+
+  <div *ngIf="isLoading() && !overview()" class="space-y-6" role="status" aria-label="Loading the overview">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="ui-skeleton h-32"></div><div class="ui-skeleton h-32"></div><div class="ui-skeleton h-32"></div><div class="ui-skeleton h-32"></div>
+    </div>
+    <div class="ui-skeleton h-72"></div>
+  </div>
+
+  <ng-container *ngIf="overview() as data">
+    <div class="ui-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <app-stat-tile label="Companies" [value]="data.companies.total" [hint]="companiesHint()" />
+      <app-stat-tile label="Estimated monthly revenue" [value]="money(data.money.estimatedMrr)" [hint]="revenueHint()" [tone]="data.money.unknownPlan > 0 ? 'warning' : 'neutral'" />
+      <app-stat-tile label="Received this month" [value]="money(data.money.paidThisMonth)" [hint]="paidHint()" [tone]="data.money.failedThisMonth > 0 ? 'warning' : 'neutral'" />
+      <app-stat-tile label="Workers punching this week" [value]="data.week.workersPunching" [hint]="weekHint()" />
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <section class="ui-card p-5 sm:p-6 lg:col-span-2" aria-labelledby="by-status">
+        <h2 id="by-status" class="ui-h3">Companies by status</h2>
+        <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          @for (status of statuses(); track status.filter) {
+            <li>
+              <a routerLink="/platform/companies" [queryParams]="{ status: status.filter }" class="ui-inset ui-focus block p-3 transition-colors hover:border-white/25">
+                <span class="block text-xs font-medium text-mist-400">{{ status.label }}</span>
+                <span class="mt-1 block font-mono text-xl text-white">{{ status.count }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="ui-card p-5 sm:p-6" aria-labelledby="people">
+        <h2 id="people" class="ui-h3">People</h2>
+        <dl class="mt-4 space-y-3 text-sm">
+          <div class="flex justify-between gap-4"><dt class="text-mist-400">Workers</dt><dd class="font-mono text-white">{{ data.people.workers | number }}</dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-mist-400">Active workers</dt><dd class="font-mono text-white">{{ data.people.activeWorkers | number }}</dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-mist-400">Invited, not registered</dt><dd class="font-mono text-white">{{ data.people.invitedWorkers | number }}</dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-mist-400">Administrators</dt><dd class="font-mono text-white">{{ data.people.administrators | number }}</dd></div>
+        </dl>
+      </section>
+    </div>
+
+    <section class="ui-card" aria-labelledby="attention">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-4 sm:px-6">
+        <h2 id="attention" class="ui-h3">Needs attention</h2>
+        <span *ngIf="attention().length" class="text-sm text-mist-400">{{ attention().length }}</span>
+      </div>
+      <ul id="attention-list" class="divide-y divide-white/[0.06]">
+        @for (item of visibleAttention(); track $index) {
+          <li class="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-start sm:gap-4 sm:px-6">
+            <app-status-badge class="sm:w-20 sm:shrink-0" [status]="item.severity" [label]="severityLabels[item.severity] || null" />
+            <div class="min-w-0 flex-1">
+              <p class="break-words font-medium text-white">{{ item.title }}</p>
+              <p *ngIf="item.detail" class="mt-0.5 break-words text-sm text-mist-400">{{ item.detail }}</p>
+            </div>
+            @if (insideLink(item); as link) {
+              <a [routerLink]="link" [attr.aria-label]="'Open: ' + item.title" class="ui-btn ui-btn-secondary ui-btn-sm self-start">Open</a>
+            } @else if (outsideLink(item); as url) {
+              <a [href]="url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Open in a new tab: ' + item.title" class="ui-btn ui-btn-secondary ui-btn-sm self-start">Open</a>
+            }
+          </li>
+        } @empty {
+          <li class="ui-empty">Nothing needs your attention.</li>
+        }
+      </ul>
+      <div *ngIf="attention().length > visibleAttention().length || showAllAttention()" class="border-t border-white/[0.08] px-5 py-3 sm:px-6">
+        <button type="button" (click)="showAllAttention.set(!showAllAttention())" [attr.aria-expanded]="showAllAttention()" aria-controls="attention-list" class="ui-btn ui-btn-ghost ui-btn-sm">
+          {{ showAllAttention() ? 'Show less' : 'Show all ' + attention().length }}
+        </button>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <app-month-bars title="New companies" [hint]="signupsTotal() + ' in 12 months'" unit="Companies" [data]="signups()" />
+      <app-month-bars title="Payments received" [hint]="formatMoney(revenueTotal()) + ' in 12 months, in USD'" unit="Received" [data]="revenue()" [format]="formatMoney" />
+    </div>
+
+    <section class="ui-card" aria-labelledby="recent">
+      <h2 id="recent" class="ui-h3 border-b border-white/[0.08] px-5 py-4 sm:px-6">Recent activity</h2>
+      <ul class="divide-y divide-white/[0.06]">
+        @for (item of data.recent; track $index) {
+          <li class="flex flex-col gap-1 px-5 py-3 text-sm sm:flex-row sm:items-baseline sm:gap-4 sm:px-6">
+            <span class="shrink-0 text-xs text-mist-400 sm:w-28" [title]="formatDateTime(item.at)">{{ timeAgo(item.at) }}</span>
+            <p class="min-w-0 flex-1 break-words text-mist-100">
+              {{ item.title }}
+              @if (item.companyId !== null) {
+                <a [routerLink]="['/platform/companies', item.companyId]" class="ui-link ml-1">{{ item.companyName || 'Company #' + item.companyId }}</a>
+              }
+            </p>
+            <span class="shrink-0 text-xs text-mist-400">{{ label(item.kind) }}</span>
+          </li>
+        } @empty {
+          <li class="ui-empty">Nothing has happened yet.</li>
+        }
+      </ul>
+    </section>
+  </ng-container>
+</div>

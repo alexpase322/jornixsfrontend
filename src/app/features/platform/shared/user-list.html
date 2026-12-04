@@ -1,0 +1,93 @@
+<div class="ui-card">
+  <form [formGroup]="filters" (ngSubmit)="search()" class="flex flex-col gap-4 border-b border-white/[0.08] px-5 py-4 sm:px-6 md:flex-row md:items-end" role="search" novalidate>
+    <div class="md:flex-1">
+      <label for="user-search" class="ui-label">Search</label>
+      <input id="user-search" type="search" formControlName="q" class="form-input" [placeholder]="companyId === null ? 'Name, e-mail or company' : 'Name or e-mail'" autocomplete="off" maxlength="100">
+    </div>
+    <div class="grid grid-cols-2 gap-4 md:flex">
+      <div class="md:w-40">
+        <label for="user-role" class="ui-label">Role</label>
+        <select id="user-role" formControlName="role" (change)="search()" class="form-input">
+          <option value="ALL">All</option>
+          <option value="ADMIN">Administrators</option>
+          <option value="WORKER">Workers</option>
+        </select>
+      </div>
+      <div class="md:w-40">
+        <label for="user-status" class="ui-label">Status</label>
+        <select id="user-status" formControlName="status" (change)="search()" class="form-input">
+          <option value="ALL">All</option>
+          <option value="ACTIVE">Active</option>
+          <option value="INVITED">Invited</option>
+          <option value="DEACTIVATED">Deactivated</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="ui-btn ui-btn-secondary">Search</button>
+  </form>
+
+  <div *ngIf="loadError()" class="p-5">
+    <div class="ui-alert ui-alert-error flex flex-wrap items-center justify-between gap-3" role="alert">
+      <span>{{ loadError() }}</span>
+      <button type="button" (click)="search(result()?.page ?? 0)" class="ui-btn ui-btn-secondary ui-btn-sm">Try again</button>
+    </div>
+  </div>
+  <div *ngIf="isLoading() && !result()" class="ui-empty flex items-center justify-center gap-3" role="status"><span class="ui-spinner" aria-hidden="true"></span> Loading...</div>
+
+  <ng-container *ngIf="!loadError() && result() as page">
+    <div class="overflow-x-auto transition-opacity" [class.opacity-60]="isLoading()" [attr.aria-busy]="isLoading()">
+      <table class="ui-table">
+        <caption class="sr-only">Users</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="sm:pl-6">Name</th>
+            <th *ngIf="companyId === null" scope="col">Company</th>
+            <th scope="col">Role</th>
+            <th scope="col">Status</th>
+            <th scope="col">Last sign-in</th>
+            <th scope="col" class="text-right sm:pr-6"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of page.items; track user.id) {
+            <tr>
+              <td class="sm:pl-6">
+                <span class="font-medium text-white">{{ user.fullName || 'Not registered yet' }}</span>
+                <p class="mt-0.5 text-xs text-mist-400">{{ user.email }}</p>
+              </td>
+              <td *ngIf="companyId === null"><a [routerLink]="['/platform/companies', user.companyId]" class="ui-link">{{ user.companyName }}</a></td>
+              <td class="whitespace-nowrap text-mist-300">{{ roleLabel(user) }}</td>
+              <td><app-status-badge [status]="user.status" /></td>
+              <td class="whitespace-nowrap text-mist-300" [title]="formatDateTime(user.lastLoginAt)">{{ user.lastLoginAt ? timeAgo(user.lastLoginAt) : 'Not recorded' }}</td>
+              <td class="text-right sm:pr-6">
+                <button type="button" (click)="toggle(user)" [attr.aria-expanded]="openId() === user.id" [attr.aria-controls]="openId() === user.id ? 'user-actions-' + user.id : null"
+                        [attr.aria-label]="'Manage ' + (user.fullName || user.email)" class="ui-btn ui-btn-secondary ui-btn-sm">
+                  {{ openId() === user.id ? 'Close' : 'Manage' }}
+                </button>
+              </td>
+            </tr>
+            @if (openId() === user.id) {
+              <tr [id]="'user-actions-' + user.id" class="bg-white/[0.03]">
+                <td [attr.colspan]="columns" class="sm:px-6">
+                  <div class="sticky left-4 flex w-max max-w-[calc(100vw-4.5rem)] flex-wrap items-center gap-2 sm:left-6">
+                    @for (kind of actionsOf(user); track kind) {
+                      <button type="button" (click)="action.set({ kind, user })" class="ui-btn ui-btn-sm" [ngClass]="kind === 'deactivate' ? 'ui-btn-danger' : 'ui-btn-secondary'">{{ actionLabels[kind] }}</button>
+                    }
+                  </div>
+                  <p class="sticky left-4 mt-3 w-max text-xs text-mist-400 sm:left-6">User #{{ user.id }}, since {{ formatDate(user.createdAt) }}.</p>
+                </td>
+              </tr>
+            }
+          } @empty {
+            <tr><td [attr.colspan]="columns" class="ui-empty">No users found.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pager [page]="page.page" [size]="page.size" [total]="page.total" [disabled]="isLoading()" (pageChange)="search($event)" />
+  </ng-container>
+</div>
+
+@if (action(); as current) {
+  <app-user-action [kind]="current.kind" [user]="current.user" (done)="afterAction()" (closed)="action.set(null)" />
+}

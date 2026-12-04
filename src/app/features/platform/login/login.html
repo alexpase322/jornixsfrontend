@@ -1,0 +1,109 @@
+<app-auth-shell size="md" eyebrow="Platform" [title]="title()" [subtitle]="subtitle()">
+  @switch (step()) {
+    @case ('password') {
+      <form [formGroup]="passwordForm" (ngSubmit)="submitPassword()" novalidate>
+        <label for="email" class="ui-label">E-mail</label>
+        <input id="email" type="email" formControlName="email" class="form-input" autocomplete="username" inputmode="email">
+        <p *ngIf="passwordForm.controls.email.invalid && passwordForm.controls.email.touched" class="ui-field-error">Enter a valid e-mail address.</p>
+
+        <label for="password" class="ui-label mt-5">Password</label>
+        <div class="relative">
+          <input id="password" [type]="showPassword() ? 'text' : 'password'" formControlName="password" class="form-input pr-20" autocomplete="current-password">
+          <button type="button" (click)="showPassword.set(!showPassword())" [attr.aria-pressed]="showPassword()" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                  class="ui-focus absolute inset-y-0 right-0 inline-flex w-16 items-center justify-center rounded-r-lg text-sm text-mist-400 transition-colors hover:text-white">
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        <p *ngIf="passwordForm.controls.password.invalid && passwordForm.controls.password.touched" class="ui-field-error">Enter your password.</p>
+
+        <div *ngIf="errorMessage()" class="ui-alert ui-alert-error mt-5" role="alert">{{ errorMessage() }}</div>
+
+        <button type="submit" [disabled]="busy()" class="ui-btn ui-btn-primary ui-btn-lg mt-7 w-full">
+          <span *ngIf="busy()" class="ui-spinner" aria-hidden="true"></span>
+          {{ busy() ? 'Checking...' : 'Continue' }}
+        </button>
+      </form>
+      <p class="mt-6 text-center text-sm">
+        <button type="button" (click)="askForPassword()" [disabled]="busy()" class="ui-link">Set or reset password</button>
+      </p>
+    }
+
+    @case ('code') {
+      <form [formGroup]="codeForm" (ngSubmit)="submitCode()" novalidate>
+        <label for="code" class="ui-label">{{ useRecoveryCode() ? 'Recovery code' : 'Code' }}</label>
+        <input id="code" type="text" formControlName="code" class="form-input font-mono" autocomplete="one-time-code" autocapitalize="off" spellcheck="false"
+               [attr.inputmode]="useRecoveryCode() ? 'text' : 'numeric'" [attr.maxlength]="useRecoveryCode() ? 64 : 7">
+        <p *ngIf="codeForm.invalid && codeForm.touched" class="ui-field-error">Enter the code.</p>
+
+        <div *ngIf="errorMessage()" class="ui-alert ui-alert-error mt-5" role="alert">{{ errorMessage() }}</div>
+
+        <button type="submit" [disabled]="busy()" class="ui-btn ui-btn-primary ui-btn-lg mt-7 w-full">
+          <span *ngIf="busy()" class="ui-spinner" aria-hidden="true"></span>
+          {{ busy() ? 'Checking...' : 'Sign in' }}
+        </button>
+      </form>
+      <div class="mt-6 flex flex-wrap justify-between gap-3 text-sm">
+        <button type="button" (click)="toggleRecoveryCode()" class="ui-link">{{ useRecoveryCode() ? 'Use the authenticator app' : 'Use a recovery code' }}</button>
+        <button type="button" (click)="restart()" [disabled]="busy()" class="ui-link">Start again</button>
+      </div>
+    }
+
+    @case ('setup') {
+      <ng-container *ngIf="setup() as data">
+        <ol class="list-decimal space-y-2 pl-5 text-sm text-mist-300">
+          <li>Open an authenticator app on your phone, such as Google Authenticator or 1Password.</li>
+          <li>Scan this code, or type the key by hand.</li>
+          <li>Enter the 6-digit code the app shows.</li>
+        </ol>
+        <img [src]="data.qrDataUri" alt="Code to scan with the authenticator app" width="200" height="200" class="mx-auto mt-6 h-[200px] w-[200px] rounded-xl bg-white p-2">
+        <div class="ui-inset mt-5 flex flex-wrap items-center justify-between gap-3 p-4">
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-mist-400">Key</p>
+            <p class="mt-1 break-all font-mono text-sm text-white">{{ data.secret }}</p>
+          </div>
+          <button type="button" (click)="copyKey()" class="ui-btn ui-btn-secondary ui-btn-sm">{{ keyCopied() ? 'Copied' : 'Copy key' }}</button>
+        </div>
+        <p class="ui-hint mt-3">Signing in on that phone? <a [href]="data.otpauthUri" class="ui-link">Open in the authenticator app</a></p>
+      </ng-container>
+
+      <form [formGroup]="codeForm" class="mt-6" (ngSubmit)="submitCode()" novalidate>
+        <label for="code" class="ui-label">Code</label>
+        <input id="code" type="text" formControlName="code" class="form-input font-mono" autocomplete="one-time-code" inputmode="numeric" maxlength="7">
+        <p *ngIf="codeForm.invalid && codeForm.touched" class="ui-field-error">Enter the code.</p>
+
+        <div *ngIf="errorMessage()" class="ui-alert ui-alert-error mt-5" role="alert">{{ errorMessage() }}</div>
+
+        <button type="submit" [disabled]="busy()" class="ui-btn ui-btn-primary ui-btn-lg mt-7 w-full">
+          <span *ngIf="busy()" class="ui-spinner" aria-hidden="true"></span>
+          {{ busy() ? 'Checking...' : 'Finish setup' }}
+        </button>
+      </form>
+      <p class="mt-6 text-sm"><button type="button" (click)="restart()" [disabled]="busy()" class="ui-link">Start again</button></p>
+    }
+
+    @case ('recovery') {
+      <app-recovery-codes [codes]="recoveryCodes()" doneLabel="Open the panel" (done)="finish()" />
+    }
+
+    @case ('request') {
+      <form [formGroup]="requestForm" (ngSubmit)="submitRequest()" novalidate>
+        <label for="request-email" class="ui-label">E-mail</label>
+        <input id="request-email" type="email" formControlName="email" class="form-input" autocomplete="username" inputmode="email">
+        <p *ngIf="requestForm.invalid && requestForm.touched" class="ui-field-error">Enter a valid e-mail address.</p>
+
+        <div *ngIf="errorMessage()" class="ui-alert ui-alert-error mt-5" role="alert">{{ errorMessage() }}</div>
+
+        <button type="submit" [disabled]="busy()" class="ui-btn ui-btn-primary ui-btn-lg mt-7 w-full">
+          <span *ngIf="busy()" class="ui-spinner" aria-hidden="true"></span>
+          {{ busy() ? 'Sending...' : 'Send the link' }}
+        </button>
+      </form>
+      <p class="mt-6 text-sm"><button type="button" (click)="restart()" [disabled]="busy()" class="ui-link">Back to sign in</button></p>
+    }
+
+    @case ('requested') {
+      <p class="text-sm text-mist-300">Nothing after a few minutes? Check the spam folder, and that the address is the right one.</p>
+      <button type="button" (click)="restart()" class="ui-btn ui-btn-secondary mt-6 w-full">Back to sign in</button>
+    }
+  }
+</app-auth-shell>

@@ -6,6 +6,8 @@ export interface Notification {
   id: number;
   message: string;
   type: NotificationType;
+  /** Stays until it is dismissed. */
+  sticky?: boolean;
 }
 
 @Injectable({
@@ -16,8 +18,17 @@ export class NotificationService {
   public notifications = signal<Notification[]>([]);
 
   show(message: string, type: NotificationType = 'info', durationMs = 5000): void {
+    // A refusal can reach the screen twice: from the interceptor and from the page that made the request
+    const shown = this.notifications().find(n => n.message === message);
+    if (shown && (type === 'error' || type === 'warning')) {
+      if (shown.type !== type || shown.sticky) {
+        return;
+      }
+      this.dismiss(shown.id);
+    }
+
     const id = this.nextId++;
-    const notification: Notification = { id, message, type };
+    const notification: Notification = { id, message, type, sticky: durationMs <= 0 };
 
     this.notifications.update(list => [...list, notification]);
 

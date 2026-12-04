@@ -80,5 +80,8 @@ export const routes: Routes = [
     ]
   },
 
+  // Platform panel: private, with its own sign-in
+  { path: 'platform', loadChildren: () => import('./features/platform/platform.routes').then(m => m.platformRoutes) },
+
   { path: '**', redirectTo: 'login', pathMatch: 'full' }
 ];

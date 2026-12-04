@@ -3,6 +3,12 @@
   <div class="app-backdrop" aria-hidden="true"></div>
 
   <header class="sticky top-0 z-40 border-b border-white/[0.08] bg-ink-950/80 backdrop-blur-md">
+    <div *ngIf="viewAs() as view" class="border-b border-amber-400/25 bg-amber-400/10 text-amber-100" role="status">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 text-sm sm:px-6 lg:px-8">
+        <p>Viewing <span class="font-semibold text-white">{{ view.companyName }}</span> as {{ view.adminName }} · read only</p>
+        <button type="button" (click)="exitViewAs()" class="ui-btn ui-btn-secondary ui-btn-sm">Exit</button>
+      </div>
+    </div>
     <div class="mx-auto flex h-16 max-w-7xl items-stretch gap-5 px-4 sm:px-6 lg:px-8">
       <a routerLink="/" class="ui-focus flex items-center gap-3 self-center rounded-lg" aria-label="Jornixs home">
         <span class="block h-9 w-9 overflow-hidden rounded-[10px] ring-1 ring-white/15">
@@ -43,11 +49,11 @@
           </svg>
           My Profile
         </a>
-        <button type="button" (click)="logout()" class="ui-btn ui-btn-secondary ui-btn-sm self-center" aria-label="Log out">
+        <button type="button" (click)="logout()" class="ui-btn ui-btn-secondary ui-btn-sm self-center" [attr.aria-label]="viewAs() ? 'Exit' : 'Log out'">
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
           </svg>
-          <span class="hidden xl:inline">Log out</span>
+          <span class="hidden xl:inline">{{ viewAs() ? 'Exit' : 'Log out' }}</span>
         </button>
       </div>
 
@@ -88,7 +94,7 @@
       <div class="mt-3 space-y-1 border-t border-white/[0.08] pt-3">
         <a *ngIf="userRole() === 'ROLE_ADMINISTRADOR'" (click)="closeMobileMenu()" routerLink="/admin/company" routerLinkActive="is-active" class="app-nav-item">Company</a>
         <a *ngIf="userRole() === 'ROLE_TRABAJADOR'" (click)="closeMobileMenu()" routerLink="/profile" routerLinkActive="is-active" class="app-nav-item">My Profile</a>
-        <button type="button" (click)="logout()" class="ui-btn ui-btn-secondary mt-2 w-full">Log out</button>
+        <button type="button" (click)="logout()" class="ui-btn ui-btn-secondary mt-2 w-full">{{ viewAs() ? 'Exit' : 'Log out' }}</button>
       </div>
     </div>
   </header>

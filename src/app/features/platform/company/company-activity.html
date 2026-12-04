@@ -1,0 +1,57 @@
+<div class="space-y-6">
+  <section class="ui-card" aria-labelledby="activity-log">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-4 sm:px-6">
+      <h2 id="activity-log" class="ui-h3">What was done</h2>
+      <div class="ui-segment" role="radiogroup" aria-label="Where it was done">
+        @for (item of sources; track item.value) {
+          <label><input type="radio" name="audit-source" [value]="item.value" [checked]="source() === item.value" (change)="show(item.value)">{{ item.label }}</label>
+        }
+      </div>
+    </div>
+    <div *ngIf="loadError()" class="p-5">
+      <div class="ui-alert ui-alert-error flex flex-wrap items-center justify-between gap-3" role="alert">
+        <span>{{ loadError() }}</span>
+        <button type="button" (click)="load(result()?.page ?? 0)" class="ui-btn ui-btn-secondary ui-btn-sm">Try again</button>
+      </div>
+    </div>
+    <div *ngIf="isLoading() && !result()" class="ui-empty flex items-center justify-center gap-3" role="status"><span class="ui-spinner" aria-hidden="true"></span> Loading...</div>
+    <ng-container *ngIf="!loadError() && result() as page">
+      <app-audit-table [rows]="page.items" caption="What was done" emptyText="Nothing has been recorded here." />
+      <app-pager [page]="page.page" [size]="page.size" [total]="page.total" [disabled]="isLoading()" (pageChange)="load($event)" />
+    </ng-container>
+  </section>
+
+  <section class="ui-card" aria-labelledby="activity-payroll">
+    <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-white/[0.08] px-5 py-4 sm:px-6">
+      <h2 id="activity-payroll" class="ui-h3">W-2 payrolls</h2>
+      <p class="text-sm text-mist-400">{{ detail.payrollRuns.length < detail.company.payrollRuns ? 'Last ' + detail.payrollRuns.length + ' of ' + detail.company.payrollRuns : detail.company.payrollRuns + ' in total' }}</p>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="ui-table">
+        <caption class="sr-only">W-2 payrolls</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="sm:pl-6">Period</th>
+            <th scope="col">Pay date</th>
+            <th scope="col" class="text-right">Employees</th>
+            <th scope="col" class="text-right">Gross</th>
+            <th scope="col" class="text-right sm:pr-6">Net</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (run of detail.payrollRuns; track run.id) {
+            <tr>
+              <td class="whitespace-nowrap font-mono sm:pl-6">{{ run.periodStart | date:'MM/dd/yyyy' }} - {{ run.periodEnd | date:'MM/dd/yyyy' }}</td>
+              <td class="whitespace-nowrap font-mono text-mist-300">{{ run.payDate | date:'MM/dd/yyyy' }}</td>
+              <td class="text-right font-mono">{{ run.employees }}</td>
+              <td class="text-right font-mono">{{ money(run.grossPay) }}</td>
+              <td class="text-right font-mono sm:pr-6">{{ money(run.netPay) }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="ui-empty">No W-2 payroll has been finalized.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

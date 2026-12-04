@@ -1,0 +1,74 @@
+<section class="ui-card" aria-labelledby="unlinked-title">
+  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] px-5 py-4 sm:px-6">
+    <div>
+      <h2 id="unlinked-title" class="ui-h3">Paid without account</h2>
+      <p class="mt-1 max-w-2xl text-sm text-mist-400">Live subscriptions in Stripe that belong to no company and to no invitation.</p>
+    </div>
+    <button type="button" (click)="load()" [disabled]="isLoading()" class="ui-btn ui-btn-secondary">
+      <span *ngIf="isLoading() && result()" class="ui-spinner" aria-hidden="true"></span>
+      Refresh
+    </button>
+  </div>
+
+  <div *ngIf="loadError()" class="p-5">
+    <div class="ui-alert ui-alert-error flex flex-wrap items-center justify-between gap-3" role="alert">
+      <span>{{ loadError() }}</span>
+      <button type="button" (click)="load()" class="ui-btn ui-btn-secondary ui-btn-sm">Try again</button>
+    </div>
+  </div>
+  <div *ngIf="isLoading() && !result()" class="ui-empty flex items-center justify-center gap-3" role="status"><span class="ui-spinner" aria-hidden="true"></span> Asking Stripe...</div>
+
+  <ng-container *ngIf="!loadError() && result() as data">
+    @if (!data.available) {
+      <div class="p-5">
+        <div class="ui-alert ui-alert-warning flex flex-wrap items-center justify-between gap-3" role="alert">
+          <span>Stripe could not be read. {{ data.error }}</span>
+          <button type="button" (click)="load()" [disabled]="isLoading()" class="ui-btn ui-btn-secondary ui-btn-sm">Try again</button>
+        </div>
+      </div>
+    } @else {
+      <div class="overflow-x-auto transition-opacity" [class.opacity-60]="isLoading()" [attr.aria-busy]="isLoading()">
+        <table class="ui-table">
+          <caption class="sr-only">Paid without account</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="sm:pl-6">E-mail</th>
+              <th scope="col">Status</th>
+              <th scope="col">Plan</th>
+              <th scope="col">Since</th>
+              <th scope="col">In Stripe</th>
+              <th scope="col" class="text-right sm:pr-6"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of data.items; track row.subscriptionId) {
+              <tr>
+                <td class="min-w-[13rem] sm:pl-6">
+                  <span *ngIf="row.email" class="break-words font-medium text-white">{{ row.email }}</span>
+                  <span *ngIf="!row.email" class="text-mist-400">No e-mail in Stripe</span>
+                </td>
+                <td><app-status-badge [status]="row.status" /></td>
+                <td class="whitespace-nowrap text-mist-300">{{ row.planName || 'Unknown' }}</td>
+                <td class="whitespace-nowrap font-mono text-mist-300">{{ formatDate(row.createdAt) }}</td>
+                <td class="font-mono text-xs text-mist-400"><p>{{ row.customerId }}</p><p class="mt-0.5">{{ row.subscriptionId }}</p></td>
+                <td class="whitespace-nowrap text-right sm:pr-6">
+                  @if (row.email) {
+                    <button type="button" (click)="action.set({ kind: 'unlinked', subscription: row })" [attr.aria-label]="'Send invitation to ' + row.email" class="ui-btn ui-btn-primary ui-btn-sm">Send invitation</button>
+                  } @else {
+                    <span class="text-xs text-mist-400">Add its e-mail in Stripe</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="ui-empty">Every live subscription belongs to a company or to an invitation.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </ng-container>
+</section>
+
+@if (action(); as current) {
+  <app-invitation-action [action]="current" (done)="afterAction()" (closed)="action.set(null)" />
+}
