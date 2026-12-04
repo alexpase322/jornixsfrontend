@@ -23,3 +23,7 @@ export interface UpdateCompanyRequest {
   workLongitude?: number | null;
   geofenceRadiusMeters?: number | null;
 }
+
+export interface CompanyTimeZone {
+  timeZone: string | null;
+}

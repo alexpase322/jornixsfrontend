@@ -25,6 +25,7 @@
           <td class="font-medium text-white sm:pl-6">{{ loc.name }}</td>
           <td class="text-mist-300">{{ loc.address }}</td>
           <td class="space-x-2 whitespace-nowrap text-right sm:pr-6">
+            <button type="button" (click)="signLocation.set(loc)" class="ui-btn ui-btn-secondary ui-btn-sm">Scan sign</button>
             <a [routerLink]="['/admin/locations', loc.id, 'edit']" class="ui-btn ui-btn-secondary ui-btn-sm">Edit</a>
             <button type="button" (click)="deleteLocation(loc.id)" class="ui-btn ui-btn-danger ui-btn-sm">Delete</button>
           </td>
@@ -39,3 +40,5 @@
     </table>
   </div>
 </div>
+
+<app-scan-sign-modal *ngIf="signLocation() as loc" [workplace]="loc" (close)="signLocation.set(null)"></app-scan-sign-modal>

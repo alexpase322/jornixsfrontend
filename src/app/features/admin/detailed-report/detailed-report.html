@@ -40,38 +40,40 @@
               </tr>
             </thead>
             <tbody>
-              <ng-container *ngIf="r.dailySummariesByWeek && r.dailySummariesByWeek[weeklySummary.workWeek.id] as dailySummaries; else noLogs">
-                <tr *ngFor="let daily of dailySummaries">
-                  <td class="text-center">{{ formatDailyDate(daily.date) }}</td>
-                  <td class="text-center">{{ daily.workLocationName }}</td>
+              <ng-container *ngIf="daysByWeek()[weeklySummary.workWeek.id] as days; else noLogs">
+                <ng-container *ngFor="let day of days">
+                <tr *ngFor="let row of day.rows; let first = first">
+                  <td *ngIf="first" [attr.rowspan]="day.rows.length" class="text-center">{{ formatDailyDate(day.daily.date) }}</td>
+                  <td class="text-center">{{ first ? day.daily.workLocationName : '' }}</td>
                   <td class="text-center font-mono">
-                    <button (click)="openCorrectionModal(daily, 'INGRESO', weeklySummary.workWeek.id)" class="ui-cell-btn">
-                      {{ formatEventTime(daily.clockInTime, daily.date) }}
+                    <button (click)="openCorrectionModal(day.daily, row.INGRESO)" class="ui-cell-btn">
+                      {{ formatEventTime(row.INGRESO?.timestamp ?? null) }}
                     </button>
                   </td>
                   <td class="text-center font-mono">
-                    <button (click)="openCorrectionModal(daily, 'INICIO_ALMUERZO', weeklySummary.workWeek.id)" class="ui-cell-btn">
-                      {{ formatEventTime(daily.startLunchTime, daily.date) }}
+                    <button (click)="openCorrectionModal(day.daily, row.INICIO_ALMUERZO)" class="ui-cell-btn">
+                      {{ formatEventTime(row.INICIO_ALMUERZO?.timestamp ?? null) }}
                     </button>
                   </td>
                   <td class="text-center font-mono">
-                    <button (click)="openCorrectionModal(daily, 'FINAL_ALMUERZO', weeklySummary.workWeek.id)" class="ui-cell-btn">
-                      {{ formatEventTime(daily.endLunchTime, daily.date) }}
+                    <button (click)="openCorrectionModal(day.daily, row.FINAL_ALMUERZO)" class="ui-cell-btn">
+                      {{ formatEventTime(row.FINAL_ALMUERZO?.timestamp ?? null) }}
                     </button>
                   </td>
-                  <td class="text-center font-mono">
-                    {{ daily.lunchMinutesDeducted > 0 ? daily.lunchMinutesDeducted + ' min' : '--' }}
-                    <span *ngIf="daily.lunchRuleApplied" class="ui-badge ui-badge-warning ui-badge-plain ml-1" title="The company's lunch rule took off more than the lunch that was punched">rule</span>
+                  <td *ngIf="first" [attr.rowspan]="day.rows.length" class="text-center font-mono">
+                    {{ day.daily.lunchMinutesDeducted > 0 ? day.daily.lunchMinutesDeducted + ' min' : '--' }}
+                    <span *ngIf="day.daily.lunchRuleApplied" class="ui-badge ui-badge-warning ui-badge-plain ml-1" title="The company's lunch rule took off more than the lunch that was punched">rule</span>
                   </td>
                   <td class="text-center font-mono">
-                    <button (click)="openCorrectionModal(daily, 'SALIDA', weeklySummary.workWeek.id)" class="ui-cell-btn">
-                      {{ formatEventTime(daily.clockOutTime, daily.date) }}
+                    <button (click)="openCorrectionModal(day.daily, row.SALIDA)" class="ui-cell-btn">
+                      {{ formatEventTime(row.SALIDA?.timestamp ?? null) }}
                     </button>
                   </td>
-                  <td class="text-center font-mono">{{ daily.totalHours.toFixed(2) }}</td>
-                  <td class="text-center font-mono">{{ daily.dailyRate | currency }}</td>
-                  <td class="text-center font-mono font-medium">{{ daily.totalPay | currency }}</td>
+                  <td *ngIf="first" [attr.rowspan]="day.rows.length" class="text-center font-mono">{{ day.daily.totalHours.toFixed(2) }}</td>
+                  <td *ngIf="first" [attr.rowspan]="day.rows.length" class="text-center font-mono">{{ day.daily.dailyRate | currency }}</td>
+                  <td *ngIf="first" [attr.rowspan]="day.rows.length" class="text-center font-mono font-medium">{{ day.daily.totalPay | currency }}</td>
                 </tr>
+                </ng-container>
               </ng-container>
 
               <ng-template #noLogs>

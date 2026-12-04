@@ -75,4 +75,21 @@
             </button>
         </div>
     </section>
+
+    <!-- Phones linked with the scan sign -->
+    <section *ngIf="phones() as list" class="ui-card mt-6 p-5 sm:p-6" aria-labelledby="phones-heading">
+        <h2 id="phones-heading" class="ui-h3">Linked phones</h2>
+        <p class="mt-2 text-sm text-mist-300">
+            {{ list.length ? 'These phones record time at the scan sign without asking for the password.' : 'No phone is linked. A phone is linked the first time the worker signs in at a scan sign.' }}
+        </p>
+        <ul *ngIf="list.length" class="mt-4 divide-y divide-white/[0.06] text-sm">
+            <li *ngFor="let phone of list" class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5">
+                <span class="font-medium text-white">{{ phone.label || 'Phone' }}</span>
+                <span class="text-xs text-mist-400">Linked {{ formatDateTime(phone.createdAt) }}, last used {{ formatDateTime(phone.lastUsedAt) }}</span>
+            </li>
+        </ul>
+        <button *ngIf="list.length" type="button" (click)="signOutPhones()" [disabled]="isSigningOut()" class="ui-btn ui-btn-danger mt-4">
+            {{ isSigningOut() ? 'Signing out...' : 'Sign out all phones' }}
+        </button>
+    </section>
 </div>

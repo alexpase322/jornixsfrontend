@@ -71,6 +71,28 @@
       </form>
     </div>
 
+    <!-- Time zone -->
+    <div class="ui-card p-5 sm:p-6">
+      <h2 class="ui-h3">Time zone</h2>
+      <p class="mt-1 max-w-3xl text-sm leading-relaxed text-mist-400">
+        Decides which day and week each shift belongs to, and the time shown to workers at the scan sign. It applies from the first time it is saved: past weeks keep their days.
+      </p>
+      <div *ngIf="isTimeZoneLoaded()" class="mt-4">
+        <label for="company-time-zone" class="ui-label">Company time zone</label>
+        <select id="company-time-zone" [formControl]="timeZone" class="form-input md:max-w-md">
+          <option value="" disabled>Choose a time zone</option>
+          <optgroup *ngFor="let group of timeZoneGroups()" [label]="group.label">
+            <option *ngFor="let zone of group.zones" [value]="zone">{{ zone.replaceAll('_', ' ') }}</option>
+          </optgroup>
+        </select>
+        <p *ngIf="!savedTimeZone()" class="ui-hint">Not saved yet. Choose the zone where your team works.</p>
+        <button type="button" (click)="saveTimeZone()" [disabled]="isSavingTimeZone() || !timeZone.value" class="ui-btn ui-btn-primary mt-5">
+          {{ isSavingTimeZone() ? 'Saving...' : 'Save time zone' }}
+        </button>
+      </div>
+      <div *ngIf="timeZoneError()" class="ui-alert ui-alert-error mt-4" role="alert">{{ timeZoneError() }}</div>
+    </div>
+
     <!-- Lunch rule -->
     <div class="ui-card p-5 sm:p-6">
       <h2 class="ui-h3">Lunch break</h2>

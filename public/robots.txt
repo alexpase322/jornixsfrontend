@@ -12,6 +12,7 @@ Disallow: /complete-registration
 Disallow: /reset-password
 Disallow: /forgot-password
 Disallow: /payment/
+Disallow: /s/
 Disallow: /api/
 
 # Crawl delay (seconds) — be friendly to the server

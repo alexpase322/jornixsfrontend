@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, inject } from '@angular/core';
+import { Component, OnInit, computed, signal, inject } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 
@@ -13,6 +13,11 @@ import { TimeLog } from '../../../core/models/timelog.models';
 
 // Shared Components
 import { TimeCorrectionModalComponent } from '../../../shared/time-correction-modal/time-correction-modal';
+
+/** One line of the table: at most one record of each type. */
+type ShiftRow = Partial<Record<TimeLog['eventType'], TimeLog>>;
+
+const COLUMN_ORDER: TimeLog['eventType'][] = ['INGRESO', 'INICIO_ALMUERZO', 'FINAL_ALMUERZO', 'SALIDA'];
 
 @Component({
   selector: 'app-detailed-report',
@@ -40,6 +45,15 @@ export class DetailedReportComponent implements OnInit {
   public isModalOpen = signal(false);
   public selectedLog = signal<TimeLog | null>(null);
   public dateForNewLog = signal<string | null>(null);
+  // A day with two shifts has two rows, so every record can be seen and edited
+  public daysByWeek = computed(() => {
+    const report = this.report();
+    const weeks: { [weekId: string]: { daily: DailySummary; rows: ShiftRow[] }[] } = {};
+    for (const [weekId, dailies] of Object.entries(report?.dailySummariesByWeek ?? {})) {
+      weeks[weekId] = this.splitDays(dailies, report?.timeLogsByWeek?.[weekId] ?? []);
+    }
+    return weeks;
+  });
   // Backend stores timestamps as UTC (LocalDateTime on a UTC server).
   // Display uses the device's local timezone so DST is applied correctly for each log date.
   private readonly longDateFormatter = new Intl.DateTimeFormat('en-US', {
@@ -238,42 +252,44 @@ export class DetailedReportComponent implements OnInit {
 
   // --- Lógica para manejar el Modal de Corrección ---
 
-  openCorrectionModal(daily: DailySummary, eventType: 'INGRESO' | 'INICIO_ALMUERZO' | 'FINAL_ALMUERZO' | 'SALIDA', weekId: number): void {
-    let logData: Partial<TimeLog> = { eventType, workWeekId: weekId };
-    let logId: number | null = null;
-    let timestamp: string | null = null;
-
-    // Buscamos el ID y la hora del evento específico en el que se hizo clic
-    switch (eventType) {
-      case 'INGRESO':
-        logId = daily.clockInLogId;
-        timestamp = daily.clockInTime;
-        break;
-      case 'INICIO_ALMUERZO':
-        logId = daily.startLunchLogId;
-        timestamp = daily.startLunchTime;
-        break;
-      case 'FINAL_ALMUERZO':
-        logId = daily.endLunchLogId;
-        timestamp = daily.endLunchTime;
-        break;
-      case 'SALIDA':
-        logId = daily.clockOutLogId;
-        timestamp = daily.clockOutTime;
-        break;
-    }
-
-    if (logId) {
-      // Si el log existe (tiene un ID), abrimos el modal en modo EDICIÓN
-      this.selectedLog.set({ id: logId, eventType, timestamp, workWeekId: weekId } as TimeLog);
+  openCorrectionModal(daily: DailySummary, log: TimeLog | undefined): void {
+    if (log) {
+      // Si el log existe, abrimos el modal en modo EDICIÓN
+      this.selectedLog.set(log);
       this.dateForNewLog.set(null);
     } else {
-      // Si el log no existe (ID es nulo), abrimos el modal en modo AÑADIR
+      // Si el log no existe, abrimos el modal en modo AÑADIR
       this.selectedLog.set(null);
       this.dateForNewLog.set(daily.date); // Pasamos la fecha del día
     }
 
     this.isModalOpen.set(true);
+  }
+
+  /** The first record of each day is always one its summary points to; the ones after it belong to the same day. */
+  private splitDays(dailies: DailySummary[], logs: TimeLog[]): { daily: DailySummary; rows: ShiftRow[] }[] {
+    const days = dailies.map(daily => ({ daily, rows: [] as ShiftRow[] }));
+    const dayOfLog = new Map<number | null, (typeof days)[number]>();
+    for (const day of days) {
+      const { clockInLogId, startLunchLogId, endLunchLogId, clockOutLogId } = day.daily;
+      [clockInLogId, startLunchLogId, endLunchLogId, clockOutLogId].forEach(id => id && dayOfLog.set(id, day));
+    }
+
+    const sorted = [...logs].sort((a, b) =>
+      this.normalizeTimestamp(a.timestamp).getTime() - this.normalizeTimestamp(b.timestamp).getTime() || (a.id ?? 0) - (b.id ?? 0));
+    let current = days[0];
+    for (const log of sorted) {
+      current = dayOfLog.get(log.id) ?? current;
+      const column = COLUMN_ORDER.indexOf(log.eventType);
+      const row = current?.rows.at(-1);
+      // A record that does not come after the last one in the row starts a new row
+      if (row && !COLUMN_ORDER.slice(column).some(type => row[type])) {
+        row[log.eventType] = log;
+      } else {
+        current?.rows.push({ [log.eventType]: log });
+      }
+    }
+    return days;
   }
 
   openAddModal(date: string): void {

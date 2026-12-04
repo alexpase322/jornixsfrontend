@@ -1,11 +1,14 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Observable } from 'rxjs';
 import { TimeLog } from '../../core/models/timelog.models';
 // Importamos los 3 servicios que necesitamos
 import { AdminService } from '../../core/services/admin'; 
 import { TimeLogService } from '../../core/services/time-log';
 import { AuthService } from '../../core/services/auth';
+import { apiErrorMessage } from '../utils/download';
+import { localInputToUtc, parseUtc, utcToLocalInput } from '../utils/utc-time';
 
 @Component({
   selector: 'app-time-correction-modal',
@@ -30,6 +33,10 @@ export class TimeCorrectionModalComponent implements OnInit {
 
   correctionForm: FormGroup;
   isEditMode = false;
+  isSaving = signal(false);
+  errorMessage = signal<string | null>(null);
+  // Times are entered in the device's time zone and sent in UTC
+  readonly deviceTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   // Values stay as backend enum (Spanish), only the label is translated for display.
   eventTypeOptions = [
@@ -51,7 +58,7 @@ export class TimeCorrectionModalComponent implements OnInit {
       this.isEditMode = true;
       this.correctionForm.patchValue({
         eventType: this.logToEdit.eventType,
-        timestamp: this.logToEdit.timestamp.slice(0, 16)
+        timestamp: utcToLocalInput(this.logToEdit.timestamp)
       });
     } else if (this.dateForNewLog) {
       this.isEditMode = false;
@@ -60,7 +67,14 @@ export class TimeCorrectionModalComponent implements OnInit {
   }
 
   onSave(): void {
-    if (this.correctionForm.invalid) return;
+    if (this.correctionForm.invalid || this.isSaving()) return;
+
+    const correction = {
+      eventType: this.correctionForm.value.eventType,
+      timestamp: this.utcTimestamp(),
+      // Si estamos en modo edición, enviamos el ID. Si no, enviamos null.
+      timeLogIdToEdit: this.isEditMode ? this.logToEdit?.id : null
+    };
 
     if (this.userRole() === 'ROLE_ADMINISTRADOR') {
       if (!this.workerId) {
@@ -68,25 +82,33 @@ export class TimeCorrectionModalComponent implements OnInit {
         return;
       }
       // Construye la petición para el endpoint del administrador
-      const request = {
-        workerId: this.workerId,
-        eventType: this.correctionForm.value.eventType,
-        timestamp: this.correctionForm.value.timestamp,
-        // Si estamos en modo edición, enviamos el ID. Si no, enviamos null.
-        timeLogIdToEdit: this.isEditMode ? this.logToEdit?.id : null
-      };
-      this.adminService.correctTimeLog(request).subscribe(() => {
-        this.save.emit();
-      });
+      this.send(this.adminService.correctTimeLog({ workerId: this.workerId, ...correction }));
     } else if (this.userRole() === 'ROLE_TRABAJADOR') {
-      const request = {
-        ...this.correctionForm.value,
-        timeLogIdToEdit: this.isEditMode ? this.logToEdit?.id : null
-      };
-      
-      // --- LLAMADA CORREGIDA ---
-      // Cambiamos 'correctMyTimeLog' por 'correctWorkerTimeLog'
-      this.timeLogService.correctWorkerTimeLog(request).subscribe(() => this.save.emit());
+      this.send(this.timeLogService.correctWorkerTimeLog(correction));
     }
+  }
+
+  private send(request: Observable<TimeLog>): void {
+    this.isSaving.set(true);
+    this.errorMessage.set(null);
+    request.subscribe({
+      next: () => {
+        this.isSaving.set(false);
+        this.save.emit();
+      },
+      error: async err => {
+        this.isSaving.set(false);
+        this.errorMessage.set(await apiErrorMessage(err, 'The record could not be saved. Please try again.'));
+      }
+    });
+  }
+
+  /** The field has no seconds: a time left untouched keeps the seconds it had. */
+  private utcTimestamp(): string {
+    const value: string = this.correctionForm.value.timestamp;
+    if (this.isEditMode && this.logToEdit && value === utcToLocalInput(this.logToEdit.timestamp)) {
+      return parseUtc(this.logToEdit.timestamp).toISOString().slice(0, 19);
+    }
+    return localInputToUtc(value);
   }
 }

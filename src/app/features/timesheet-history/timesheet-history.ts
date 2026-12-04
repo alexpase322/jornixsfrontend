@@ -21,6 +21,7 @@ export class TimesheetHistoryComponent implements OnInit {
   filterForm: FormGroup;
   timesheets = signal<TimesheetSummary[]>([]);
   workers = signal<Worker[]>([]); // Para el filtro del admin
+  errorMessage = signal<string | null>(null);
 
   statuses = ['OPEN', 'SUBMITTED', 'APPROVED', 'REJECTED'];
 
@@ -48,6 +49,31 @@ export class TimesheetHistoryComponent implements OnInit {
     const { status, workerId } = this.filterForm.value;
     this.timesheetService.getFilteredTimesheets(status || undefined, workerId || undefined)
       .subscribe(data => this.timesheets.set(data));
+  }
+
+  /** An open week that can still be sent, e.g. last week after its Sunday night shift. */
+  canSubmit(ts: TimesheetSummary): boolean {
+    return this.userRole() === 'ROLE_TRABAJADOR' && ts.status === 'OPEN';
+  }
+
+  submit(ts: TimesheetSummary): void {
+    if (confirm('Are you sure you want to submit your hours for this week? Once submitted, you will not be able to modify them.')) {
+      this.errorMessage.set(null);
+      this.timesheetService.submitWeek(ts.workWeekId).subscribe({
+        next: () => this.loadTimesheets(),
+        error: err => this.errorMessage.set(this.messageOf(err)),
+      });
+    }
+  }
+
+  // The endpoint answers plain text, so a JSON error body arrives as a string
+  private messageOf(err: any): string {
+    const fallback = 'Error submitting timesheet.';
+    try {
+      return (typeof err?.error === 'string' ? JSON.parse(err.error) : err?.error)?.message || fallback;
+    } catch {
+      return fallback;
+    }
   }
 
   resubmit(timesheetId: number): void {

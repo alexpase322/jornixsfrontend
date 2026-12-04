@@ -61,6 +61,17 @@
     </div>
   </ng-template>
 
+  @if (attentionCount() !== null) {
+    <a routerLink="/admin/attention" class="ui-stat ui-lift ui-focus flex items-center justify-between gap-4"
+       [ngClass]="attentionCount()! > 0 ? 'border-amber-400/40 bg-amber-400/[0.06]' : ''">
+      <span>
+        <span class="ui-h3 block">Needs attention</span>
+        <span class="mt-1 block text-sm text-mist-400">{{ attentionCount()! > 0 ? 'Time records to review before payroll' : 'No time records to review' }}</span>
+      </span>
+      <span class="font-mono text-3xl font-medium text-white">{{ attentionCount() }}</span>
+    </a>
+  }
+
   <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
 
     <section class="ui-card p-5 sm:p-6 lg:col-span-2" aria-labelledby="hours-heading">

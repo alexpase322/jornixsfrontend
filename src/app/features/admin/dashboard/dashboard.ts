@@ -33,6 +33,9 @@ export class AdminDashboardComponent implements OnInit {
   public pendingTimesheets = signal<TimesheetSummary[]>([]);
   public pendingCount = computed(() => this.pendingTimesheets().length);
 
+  // Time records to review; null when the list could not be loaded
+  public attentionCount = signal<number | null>(null);
+
   // Breakdown de horas por trabajador esta semana
   public weeklyEntries = signal<ConsolidatedPayrollEntry[]>([]);
   public isLoadingEntries = signal(true);
@@ -92,6 +95,7 @@ export class AdminDashboardComponent implements OnInit {
     this.loadStats();
     this.loadChartData();
     this.loadPendingTimesheets();
+    this.loadAttention();
   }
 
   private loadStats(): void {
@@ -170,6 +174,13 @@ export class AdminDashboardComponent implements OnInit {
       error: () => {
         this.pendingTimesheets.set([]);
       }
+    });
+  }
+
+  private loadAttention(): void {
+    this.adminService.getTimeAlerts().subscribe({
+      next: alerts => this.attentionCount.set(alerts.length),
+      error: () => this.attentionCount.set(null)
     });
   }
 
