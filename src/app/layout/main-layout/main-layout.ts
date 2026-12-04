@@ -30,6 +30,7 @@ export class MainLayoutComponent implements OnInit {
   isTermsModalOpen = signal(false); // Nueva señal para el modal
   public mobileMenuOpen = signal(false);
   public userRole = this.authService.userRole;
+  public viewAs = this.authService.viewAs;
   public breadcrumbs = signal<BreadcrumbItem[]>([]);
   // W-2 employees get a "Pay Stubs" link; 1099 contractors do not have pay stubs
   public isW2Employee = signal(false);
@@ -75,6 +76,11 @@ export class MainLayoutComponent implements OnInit {
   logout(): void {
     this.closeMobileMenu();
     this.authService.logout();
+  }
+
+  exitViewAs(): void {
+    this.closeMobileMenu();
+    this.authService.exitViewAs();
   }
 
   private createBreadcrumbs(route: ActivatedRoute, url: string = '', crumbs: BreadcrumbItem[] = []): BreadcrumbItem[] {

@@ -1,0 +1,93 @@
+<div class="space-y-6">
+  <div *ngIf="company.suspendedAt" class="ui-alert ui-alert-error">
+    Suspended since {{ formatDateTime(company.suspendedAt) }}. Its administrators cannot sign in; its workers can record time.
+    <span *ngIf="company.suspendedReason" class="mt-1 block break-words text-red-100">Reason: {{ company.suspendedReason }}</span>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <app-stat-tile label="Workers" [value]="workersOfLimit(company)" [hint]="workersHint()" [tone]="isOverPlan(company) ? 'warning' : 'neutral'" />
+    <app-stat-tile label="Hours this week" [value]="detail.hoursThisWeek | number:'1.0-2'" [hint]="weekHint()" />
+    <app-stat-tile label="Last punch" [value]="company.lastPunchAt ? timeAgo(company.lastPunchAt) : 'Never'" [hint]="company.lastPunchAt ? formatDateTime(company.lastPunchAt) : null" />
+    <app-stat-tile label="Estimated per month" [value]="money(company.estimatedMonthly)" [hint]="company.plan ? company.plan + ' plan' : 'No plan'" />
+  </div>
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <section class="ui-card p-5 sm:p-6" aria-labelledby="company-details">
+      <h2 id="company-details" class="ui-h3">Details</h2>
+      <dl class="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
+        <div class="sm:col-span-2"><dt class="text-xs font-medium text-mist-400">Address</dt><dd class="mt-1 break-words text-white">{{ company.address || '--' }}</dd></div>
+        <div><dt class="text-xs font-medium text-mist-400">Phone number</dt><dd class="mt-1 break-words text-white">{{ company.phoneNumber || '--' }}</dd></div>
+        <div><dt class="text-xs font-medium text-mist-400">EIN</dt><dd class="mt-1 text-white">{{ company.einLast4 ? 'Ends in ' + company.einLast4 : '--' }}</dd></div>
+        <div><dt class="text-xs font-medium text-mist-400">Registered</dt><dd class="mt-1 font-mono text-white">{{ formatDate(company.createdAt) }}</dd></div>
+        <div><dt class="text-xs font-medium text-mist-400">Time zone</dt><dd class="mt-1 text-white">{{ company.timeZone ? company.timeZone.replaceAll('_', ' ') : 'Not set (UTC days)' }}</dd></div>
+        <div><dt class="text-xs font-medium text-mist-400">Last W-2 payroll</dt><dd class="mt-1 font-mono text-white">{{ company.lastPayDate ? (company.lastPayDate | date:'MM/dd/yyyy') : '--' }}</dd></div>
+        <div><dt class="text-xs font-medium text-mist-400">Timesheets to approve</dt><dd class="mt-1 font-mono text-white">{{ company.pendingTimesheets }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="ui-card p-5 sm:p-6" aria-labelledby="company-admins">
+      <h2 id="company-admins" class="ui-h3">Administrators</h2>
+      <ul class="mt-2 divide-y divide-white/[0.06]">
+        @for (admin of detail.administrators; track admin.id) {
+          <li class="py-3 text-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="break-words font-medium text-white">{{ admin.fullName || admin.email }}</span>
+              <span class="ui-badge" [ngClass]="admin.active ? 'ui-badge-success' : 'ui-badge-neutral'">{{ admin.active ? 'Active' : 'Not active' }}</span>
+            </div>
+            <p class="mt-0.5 break-words text-mist-300">{{ admin.email }}</p>
+            <p class="mt-0.5 text-xs text-mist-400">{{ admin.lastLoginAt ? 'Last sign-in ' + formatDateTime(admin.lastLoginAt) : 'No sign-in recorded' }}</p>
+          </li>
+        } @empty {
+          <li class="py-3 text-sm text-mist-400">No administrators.</li>
+        }
+      </ul>
+      <a [routerLink]="[]" [queryParams]="{ tab: 'people' }" class="ui-link mt-2 inline-block text-sm">Manage people</a>
+    </section>
+  </div>
+
+  <section class="ui-card p-5 sm:p-6" aria-labelledby="company-alerts">
+    <h2 id="company-alerts" class="ui-h3">Time records to check</h2>
+    <p class="mt-1 text-sm text-mist-400">{{ detail.alerts.open === 1 ? '1 alert waits' : detail.alerts.open + ' alerts wait' }} for its administrator.</p>
+    @if (detail.alerts.staleShifts.length) {
+      <h3 class="mt-4 text-sm font-semibold text-white">Shifts left open</h3>
+      <ul class="mt-2 space-y-1.5 text-sm">
+        @for (shift of detail.alerts.staleShifts; track $index) {
+          <li class="break-words text-mist-300"><span class="text-white">{{ shift.workerName }}</span>, since {{ formatDateTime(shift.since) }}<span *ngIf="shift.workplaceName">, at {{ shift.workplaceName }}</span></li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="ui-card" aria-labelledby="company-workplaces">
+    <h2 id="company-workplaces" class="ui-h3 border-b border-white/[0.08] px-5 py-4 sm:px-6">Workplaces</h2>
+    <div class="overflow-x-auto">
+      <table class="ui-table">
+        <caption class="sr-only">Workplaces</caption>
+        <thead><tr><th scope="col" class="sm:pl-6">Name</th><th scope="col">Address</th><th scope="col" class="text-right sm:pr-6">Workers</th></tr></thead>
+        <tbody>
+          @for (place of detail.workplaces; track place.id) {
+            <tr><td class="font-medium text-white sm:pl-6">{{ place.name }}</td><td class="text-mist-300">{{ place.address || '--' }}</td><td class="text-right font-mono sm:pr-6">{{ place.workers }}</td></tr>
+          } @empty {
+            <tr><td colspan="3" class="ui-empty">No workplaces.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="ui-card p-5 sm:p-6" aria-labelledby="company-latest">
+    <h2 id="company-latest" class="ui-h3">Latest actions</h2>
+    <ul class="mt-2 divide-y divide-white/[0.06]">
+      @for (row of latest; track $index) {
+        <li class="flex flex-col gap-1 py-2.5 text-sm sm:flex-row sm:items-baseline sm:gap-4">
+          <span class="shrink-0 text-xs text-mist-400 sm:w-28" [title]="formatDateTime(row.at)">{{ timeAgo(row.at) }}</span>
+          <span class="min-w-0 flex-1 break-words text-mist-100">{{ label(row.action) }}<span *ngIf="row.reason" class="text-mist-400">: {{ row.reason }}</span></span>
+          <span class="shrink-0 break-words text-xs text-mist-400">{{ row.actor || 'System' }}</span>
+        </li>
+      } @empty {
+        <li class="py-2.5 text-sm text-mist-400">Nothing has been done yet.</li>
+      }
+    </ul>
+    <a [routerLink]="[]" [queryParams]="{ tab: 'activity' }" class="ui-link mt-2 inline-block text-sm">See all activity</a>
+  </section>
+</div>

@@ -1,0 +1,32 @@
+<section class="ui-card p-5 sm:p-6" aria-labelledby="recovery-title">
+  <h2 id="recovery-title" class="ui-h3">My recovery codes</h2>
+  <p class="mt-1 max-w-2xl text-sm text-mist-400">Each one signs you in once, in place of the authenticator app, when you do not have your phone.</p>
+
+  @if (codes(); as list) {
+    <div class="mt-5 max-w-xl">
+      <div class="ui-alert ui-alert-warning mb-4" role="status">Save them now: they are not shown again. The ones you had stopped working.</div>
+      <app-recovery-codes [codes]="list" doneLabel="Done" (done)="codes.set(null)" />
+    </div>
+  } @else {
+    <div *ngIf="loadError()" class="ui-alert ui-alert-error mt-4 flex flex-wrap items-center justify-between gap-3" role="alert">
+      <span>{{ loadError() }}</span>
+      <button type="button" (click)="load()" class="ui-btn ui-btn-secondary ui-btn-sm">Try again</button>
+    </div>
+    <div *ngIf="isLoading() && left() === null" class="ui-empty flex items-center justify-center gap-3" role="status"><span class="ui-spinner" aria-hidden="true"></span> Loading...</div>
+
+    <div *ngIf="!loadError() && left() !== null" class="mt-4 flex flex-wrap items-center justify-between gap-4">
+      <p class="text-sm" [ngClass]="few ? 'text-amber-300' : 'text-mist-100'"><span class="font-mono text-lg text-white">{{ left() }}</span> {{ left() === 1 ? 'code' : 'codes' }} left<span *ngIf="few">. Create new ones.</span></p>
+      <button type="button" (click)="ask()" class="ui-btn ui-btn-secondary">Create new codes</button>
+    </div>
+  }
+</section>
+
+@if (asking()) {
+  <app-confirm-dialog title="Create new recovery codes" message="The codes you have stop working at once, and the new ones are shown once." confirmLabel="Create new codes" [askReason]="false"
+    [blocked]="!code.value.trim()" [busy]="isCreating()" [error]="createError()" (confirmed)="create()" (closed)="asking.set(false)">
+    <div>
+      <label for="recovery-code" class="ui-label">Code of the authenticator app, or a recovery code</label>
+      <input id="recovery-code" type="text" [formControl]="code" class="form-input font-mono sm:max-w-xs" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" maxlength="64">
+    </div>
+  </app-confirm-dialog>
+}

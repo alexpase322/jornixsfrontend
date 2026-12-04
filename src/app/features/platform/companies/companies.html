@@ -1,0 +1,101 @@
+<div class="space-y-6">
+  <header class="ui-page-header !mb-0">
+    <div>
+      <p class="ui-eyebrow">Platform</p>
+      <h1 class="ui-title">Companies</h1>
+      <p class="ui-subtitle">Every company registered on Jornixs. Open one to see it whole and to fix its problems.</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <button type="button" (click)="load()" [disabled]="isLoading()" class="ui-btn ui-btn-secondary">
+        <span *ngIf="isLoading() && companies()" class="ui-spinner" aria-hidden="true"></span>
+        Refresh
+      </button>
+      <button type="button" (click)="exportCsv()" [disabled]="!visible().length" class="ui-btn ui-btn-secondary">Export CSV</button>
+    </div>
+  </header>
+
+  <div class="ui-card">
+    <div class="flex flex-col gap-4 border-b border-white/[0.08] px-5 py-4 sm:px-6 md:flex-row md:items-end" role="search">
+      <div class="md:w-80">
+        <label for="company-search" class="ui-label">Search</label>
+        <input #box id="company-search" type="search" class="form-input" placeholder="Name, plan, time zone or #id" autocomplete="off" [value]="search()" (input)="search.set(box.value)">
+      </div>
+      <div class="md:w-52">
+        <label for="company-status" class="ui-label">Status</label>
+        <select #list id="company-status" class="form-input" (change)="setStatus(list.value)">
+          @for (filter of filters; track filter.value) {
+            <option [value]="filter.value" [selected]="filter.value === status()">{{ filter.label }}</option>
+          }
+        </select>
+      </div>
+      <p *ngIf="companies() as all" class="text-sm text-mist-400 md:mb-3 md:ml-auto" role="status">
+        {{ visible().length === all.length ? all.length : visible().length + ' of ' + all.length }} {{ all.length === 1 ? 'company' : 'companies' }}
+      </p>
+    </div>
+
+    <div *ngIf="loadError()" class="p-5">
+      <div class="ui-alert ui-alert-error flex flex-wrap items-center justify-between gap-3" role="alert">
+        <span>{{ loadError() }}</span>
+        <button type="button" (click)="load()" class="ui-btn ui-btn-secondary ui-btn-sm">Try again</button>
+      </div>
+    </div>
+    <div *ngIf="isLoading() && !companies()" class="ui-empty flex items-center justify-center gap-3" role="status"><span class="ui-spinner" aria-hidden="true"></span> Loading...</div>
+
+    <div *ngIf="companies() as all" class="overflow-x-auto">
+      <table class="ui-table">
+        <caption class="sr-only">Companies</caption>
+        <thead>
+          <tr>
+            @for (column of columns; track column.key; let first = $first; let last = $last) {
+              <th scope="col" [attr.aria-sort]="ariaSort(column)" [ngClass]="[column.numeric ? 'text-right' : '', first ? 'sm:pl-6' : '', last ? 'sm:pr-6' : '']">
+                <button type="button" (click)="sortBy(column)" class="ui-focus inline-flex items-center gap-1 rounded py-1 transition-colors hover:text-white" [ngClass]="[column.numeric ? 'flex-row-reverse' : '', sort() === column.key ? 'text-white' : '']">
+                  {{ column.label }}
+                  <span *ngIf="sort() === column.key" aria-hidden="true" class="text-accent-300">{{ direction() === 'asc' ? '↑' : '↓' }}</span>
+                </button>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (company of visible(); track company.id) {
+            <tr>
+              <td class="min-w-[13rem] sm:pl-6">
+                <a [routerLink]="['/platform/companies', company.id]" class="ui-link break-words">{{ company.name }}</a>
+                <app-company-badges class="mt-1.5 block" [company]="company" />
+              </td>
+              <td class="whitespace-nowrap text-mist-300">{{ company.plan || '--' }}</td>
+              <td class="whitespace-nowrap text-right">
+                <span class="font-mono">{{ workersOfLimit(company) }}</span>
+                <p *ngIf="isOverPlan(company)" class="mt-0.5 text-xs text-amber-300">Over the plan</p>
+                <p *ngIf="!isOverPlan(company) && company.workersInvited" class="mt-0.5 text-xs text-mist-400">{{ company.workersInvited }} invited</p>
+              </td>
+              <td class="whitespace-nowrap text-right">
+                <span class="font-mono">{{ company.weekPunches | number }}</span>
+                <p class="mt-0.5 text-xs text-mist-400">{{ company.weekWorkers }} {{ company.weekWorkers === 1 ? 'worker' : 'workers' }}</p>
+              </td>
+              <td class="whitespace-nowrap text-mist-300" [title]="formatDateTime(company.lastPunchAt)">{{ company.lastPunchAt ? timeAgo(company.lastPunchAt) : 'Never' }}</td>
+              <td class="whitespace-nowrap font-mono text-mist-300">{{ company.lastPayDate ? (company.lastPayDate | date:'MM/dd/yyyy') : '--' }}</td>
+              <td class="whitespace-nowrap text-right">
+                <span class="font-mono">{{ company.openAlerts + company.pendingTimesheets }}</span>
+                <p *ngIf="company.openAlerts + company.pendingTimesheets" class="mt-0.5 text-xs text-mist-400">{{ company.openAlerts }} alerts, {{ company.pendingTimesheets }} weeks</p>
+              </td>
+              <td class="whitespace-nowrap text-right font-mono">{{ money(company.estimatedMonthly) }}</td>
+              <td class="whitespace-nowrap font-mono text-mist-300 sm:pr-6">{{ formatDate(company.createdAt) }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td [attr.colspan]="columns.length" class="ui-empty">
+                @if (all.length) {
+                  <p>No company matches.</p>
+                  <button type="button" (click)="clear()" class="ui-btn ui-btn-secondary ui-btn-sm mt-4">Clear search and status</button>
+                } @else {
+                  No company has registered yet.
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

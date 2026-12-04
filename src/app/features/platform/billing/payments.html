@@ -1,0 +1,53 @@
+<div class="space-y-6">
+  <div *ngIf="!loadError() && result()?.totals?.length" class="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label="Totals of the list" role="group">
+    @for (total of result()!.totals; track total.currency) {
+      <app-stat-tile [label]="'Received, ' + total.currency.toUpperCase()" [value]="money(total.succeeded, total.currency)" hint="Payments that succeeded, with these filters" />
+      <app-stat-tile [label]="'Failed, ' + total.currency.toUpperCase()" [value]="money(total.failed, total.currency)" hint="Stripe could not collect them; some may have been paid later" [tone]="total.failed > 0 ? 'warning' : 'neutral'" />
+    }
+  </div>
+
+  <div class="ui-card">
+    <form [formGroup]="filters" (submit)="$event.preventDefault()" class="space-y-4 border-b border-white/[0.08] px-5 py-4 sm:px-6" role="search" novalidate>
+      <div class="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end">
+        <div class="md:w-44">
+          <label for="payment-status" class="ui-label">Status</label>
+          <select id="payment-status" formControlName="status" class="form-input">
+            <option value="">All</option>
+            @for (status of statuses; track status) {
+              <option [value]="status">{{ label(status) }}</option>
+            }
+          </select>
+        </div>
+        <app-company-filter class="md:w-64" [control]="filters.controls.companyId" />
+        <div class="grid grid-cols-2 gap-4 md:flex">
+          <div class="md:w-40">
+            <label for="payment-from" class="ui-label">From</label>
+            <input id="payment-from" appDatePicker formControlName="from" type="text" class="form-input cursor-pointer" autocomplete="off" aria-describedby="payment-days">
+          </div>
+          <div class="md:w-40">
+            <label for="payment-to" class="ui-label">To</label>
+            <input id="payment-to" appDatePicker formControlName="to" type="text" class="form-input cursor-pointer" autocomplete="off" aria-describedby="payment-days">
+          </div>
+        </div>
+        <button *ngIf="filtered" type="button" (click)="clear()" class="ui-btn ui-btn-ghost">Clear filters</button>
+      </div>
+      <p id="payment-days" class="ui-hint">Both days are included, and are counted in UTC.</p>
+      <p *ngIf="backwards" class="ui-field-error" role="alert">The first day is after the last one.</p>
+    </form>
+
+    <div *ngIf="loadError()" class="p-5">
+      <div class="ui-alert ui-alert-error flex flex-wrap items-center justify-between gap-3" role="alert">
+        <span>{{ loadError() }}</span>
+        <button type="button" (click)="load(asked)" class="ui-btn ui-btn-secondary ui-btn-sm">Try again</button>
+      </div>
+    </div>
+    <div *ngIf="isLoading() && !result()" class="ui-empty flex items-center justify-center gap-3" role="status"><span class="ui-spinner" aria-hidden="true"></span> Loading...</div>
+
+    <ng-container *ngIf="!loadError() && result() as page">
+      <app-payments-table class="block transition-opacity" [class.opacity-60]="isLoading()" [attr.aria-busy]="isLoading()" [rows]="page.items" [showCompany]="true" [emptyText]="filtered ? 'No payment matches these filters.' : 'No payments recorded.'" />
+      <app-pager [page]="page.page" [size]="page.size" [total]="page.total" [disabled]="isLoading() || backwards" (pageChange)="load($event)" />
+    </ng-container>
+  </div>
+
+  <p class="ui-hint">Refunds are made in Stripe and are not taken off these figures.</p>
+</div>

@@ -1,0 +1,32 @@
+<div class="space-y-6">
+  <form (submit)="save($event)" class="ui-card p-5 sm:p-6" novalidate>
+    <label for="note-text" class="ui-label">New note</label>
+    <textarea id="note-text" rows="4" [formControl]="text" class="form-input py-2" [attr.maxlength]="noteMax" aria-describedby="note-hint"></textarea>
+    <p id="note-hint" class="ui-hint">Only seen in this panel. {{ text.value.length }} of {{ noteMax }} characters.</p>
+    <div *ngIf="saveError()" class="ui-alert ui-alert-error mt-4" role="alert">{{ saveError() }}</div>
+    <button type="submit" [disabled]="!canSave()" class="ui-btn ui-btn-primary mt-4">{{ isSaving() ? 'Saving...' : 'Save note' }}</button>
+  </form>
+
+  <section class="ui-card" aria-label="Notes">
+    <ul class="divide-y divide-white/[0.06]">
+      @for (note of notes; track note.id) {
+        <li class="px-5 py-4 sm:px-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="break-words text-xs text-mist-400">{{ note.adminEmail }}, {{ formatDateTime(note.at) }}</p>
+            <button type="button" (click)="askDelete(note)" [attr.aria-label]="'Delete the note of ' + formatDateTime(note.at)" class="ui-btn ui-btn-ghost ui-btn-sm">Delete</button>
+          </div>
+          <p class="mt-1 max-w-3xl whitespace-pre-line break-words text-sm text-mist-100">{{ note.text }}</p>
+        </li>
+      } @empty {
+        <li class="ui-empty">No notes yet.</li>
+      }
+    </ul>
+  </section>
+</div>
+
+@if (deleting(); as note) {
+  <app-confirm-dialog title="Delete note" message="The note is deleted for everyone in this panel and cannot be recovered." confirmLabel="Delete note" [danger]="true" [askReason]="false"
+    [busy]="isDeleting()" [error]="deleteError()" (confirmed)="delete(note)" (closed)="deleting.set(null)">
+    <p class="ui-inset max-h-40 overflow-y-auto whitespace-pre-line break-words p-4 text-sm text-mist-200">{{ note.text }}</p>
+  </app-confirm-dialog>
+}

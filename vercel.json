@@ -2,7 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     { "source": "/scan-api/:path*", "destination": "https://jornixs-backend.onrender.com/api/scan/:path*" },
-    { "source": "/s/:path*", "destination": "/index.csr.html" }
+    { "source": "/s/:path*", "destination": "/index.csr.html" },
+    { "source": "/platform", "destination": "/index.csr.html" },
+    { "source": "/platform/:path*", "destination": "/index.csr.html" }
   ],
   "headers": [
     {
@@ -10,6 +12,22 @@
       "headers": [
         { "key": "Cache-Control", "value": "no-store" },
         { "key": "X-Robots-Tag", "value": "noindex" }
+      ]
+    },
+    {
+      "source": "/platform",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "X-Robots-Tag", "value": "noindex" },
+        { "key": "X-Frame-Options", "value": "DENY" }
+      ]
+    },
+    {
+      "source": "/platform/:path*",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "X-Robots-Tag", "value": "noindex" },
+        { "key": "X-Frame-Options", "value": "DENY" }
       ]
     }
   ]

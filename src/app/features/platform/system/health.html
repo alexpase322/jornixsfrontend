@@ -1,0 +1,52 @@
+<section class="ui-card p-5 sm:p-6" aria-labelledby="health-title">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <h2 id="health-title" class="ui-h3">Health</h2>
+    <div class="flex flex-wrap gap-3">
+      <button type="button" (click)="load()" [disabled]="isLoading()" class="ui-btn ui-btn-secondary">
+        <span *ngIf="isLoading() && health()" class="ui-spinner" aria-hidden="true"></span>
+        Refresh
+      </button>
+      <button type="button" (click)="askTest()" class="ui-btn ui-btn-secondary">Send test e-mail</button>
+    </div>
+  </div>
+
+  <div *ngIf="loadError()" class="ui-alert ui-alert-error mt-4 flex flex-wrap items-center justify-between gap-3" role="alert">
+    <span>{{ loadError() }}</span>
+    <button type="button" (click)="load()" class="ui-btn ui-btn-secondary ui-btn-sm">Try again</button>
+  </div>
+  <div *ngIf="isLoading() && !health()" class="ui-empty flex items-center justify-center gap-3" role="status"><span class="ui-spinner" aria-hidden="true"></span> Loading...</div>
+
+  <ng-container *ngIf="!loadError() && health() as data">
+    <dl class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div class="ui-inset p-4">
+        <dt class="text-xs font-medium text-mist-400">Database</dt>
+        <dd class="mt-2"><app-status-badge [status]="data.database.ok ? 'OK' : 'FAILED'" [label]="data.database.ok ? 'Working' : 'Not answering'" /></dd>
+        <dd *ngIf="data.database.ms !== null" class="mt-2 font-mono text-xs text-mist-400">Answered in {{ data.database.ms }} ms</dd>
+      </div>
+      <div class="ui-inset p-4">
+        <dt class="text-xs font-medium text-mist-400">Stripe</dt>
+        <dd class="mt-2"><app-status-badge [status]="data.stripe.ok ? 'OK' : 'FAILED'" [label]="data.stripe.ok ? 'Working' : 'Not working'" /></dd>
+        <dd *ngIf="data.stripe.error" class="mt-2 break-words text-xs text-red-200">{{ data.stripe.error }}</dd>
+      </div>
+      <div class="ui-inset p-4">
+        <dt class="text-xs font-medium text-mist-400">E-mail</dt>
+        <dd class="mt-2"><app-status-badge [status]="data.mail.configured ? 'OK' : 'FAILED'" [label]="data.mail.configured ? 'Configured' : 'Not configured'" /></dd>
+        <dd class="mt-2 text-xs text-mist-400">{{ data.mail.configured ? 'Send a test e-mail to know that it works.' : 'No e-mail can be sent.' }}</dd>
+      </div>
+    </dl>
+    <dl class="mt-5 grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+      <div><dt class="text-xs font-medium text-mist-400">Last Stripe event</dt><dd class="mt-1 text-white" [title]="formatDateTime(data.lastStripeEventAt)">{{ data.lastStripeEventAt ? timeAgo(data.lastStripeEventAt) : 'None' }}</dd></div>
+      <div><dt class="text-xs font-medium text-mist-400">Last punch</dt><dd class="mt-1 text-white" [title]="formatDateTime(data.lastPunchAt)">{{ data.lastPunchAt ? timeAgo(data.lastPunchAt) : 'None' }}</dd></div>
+      <div><dt class="text-xs font-medium text-mist-400">Memory</dt><dd class="mt-1 font-mono text-white">{{ data.memoryUsedMb | number }} of {{ data.memoryMaxMb | number }} MB</dd></div>
+      <div><dt class="text-xs font-medium text-mist-400">Server started</dt><dd class="mt-1 font-mono text-white">{{ formatDateTime(data.startedAt) }}</dd></div>
+      <div><dt class="text-xs font-medium text-mist-400">Time on the server</dt><dd class="mt-1 font-mono text-white">{{ formatDateTime(data.serverTime) }}</dd></div>
+      <div><dt class="text-xs font-medium text-mist-400">Time zone of the server</dt><dd class="mt-1 font-mono text-white">{{ data.jvmTimeZone }}</dd></div>
+    </dl>
+    <p class="ui-hint mt-4">Times are shown in the time zone of this device.</p>
+  </ng-container>
+</section>
+
+@if (askingTest()) {
+  <app-confirm-dialog title="Send test e-mail" [message]="'An e-mail is sent to ' + email + ', and to nobody else. It can take up to half a minute.'" confirmLabel="Send test e-mail" [askReason]="false"
+    [busy]="isSending()" [error]="sendError()" (confirmed)="sendTest()" (closed)="askingTest.set(false)" />
+}

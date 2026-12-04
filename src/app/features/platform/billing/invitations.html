@@ -1,0 +1,75 @@
+<section class="ui-card" aria-labelledby="invitations-title">
+  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] px-5 py-4 sm:px-6">
+    <div>
+      <h2 id="invitations-title" class="ui-h3">Invitations</h2>
+      <p class="mt-1 text-sm text-mist-400">Companies that were invited and have not registered yet.</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <button type="button" (click)="load()" [disabled]="isLoading()" class="ui-btn ui-btn-secondary">
+        <span *ngIf="isLoading() && invitations()" class="ui-spinner" aria-hidden="true"></span>
+        Refresh
+      </button>
+      <button type="button" (click)="action.set({ kind: 'create' })" class="ui-btn ui-btn-primary">Invite a company</button>
+    </div>
+  </div>
+
+  <div *ngIf="loadError()" class="p-5">
+    <div class="ui-alert ui-alert-error flex flex-wrap items-center justify-between gap-3" role="alert">
+      <span>{{ loadError() }}</span>
+      <button type="button" (click)="load()" class="ui-btn ui-btn-secondary ui-btn-sm">Try again</button>
+    </div>
+  </div>
+  <div *ngIf="isLoading() && !invitations()" class="ui-empty flex items-center justify-center gap-3" role="status"><span class="ui-spinner" aria-hidden="true"></span> Loading...</div>
+
+  <div *ngIf="!loadError() && invitations() as rows" class="overflow-x-auto transition-opacity" [class.opacity-60]="isLoading()" [attr.aria-busy]="isLoading()">
+    <table class="ui-table">
+      <caption class="sr-only">Invitations</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="sm:pl-6">E-mail</th>
+          <th scope="col">Plan</th>
+          <th scope="col">Payment</th>
+          <th scope="col">Invited</th>
+          <th scope="col">Link works until</th>
+          <th scope="col" class="text-right sm:pr-6"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows; track row.id) {
+          <tr>
+            <td class="min-w-[13rem] sm:pl-6">
+              <span class="break-words font-medium text-white">{{ row.email }}</span>
+              <p *ngIf="row.emailInUse" class="mt-0.5 text-xs text-amber-300">Somebody already uses this e-mail, so it cannot register.</p>
+            </td>
+            <td class="whitespace-nowrap text-mist-300">{{ row.planName || '--' }}</td>
+            <td>
+              <span class="inline-flex flex-wrap gap-1.5">
+                <app-status-badge *ngIf="row.paid" status="PAID" label="Subscribed" />
+                <span *ngIf="row.freeAccessUntil" class="ui-badge ui-badge-info whitespace-nowrap">Free until {{ row.freeAccessUntil | date:'MM/dd/yyyy' }}</span>
+                <span *ngIf="!row.paid && !row.freeAccessUntil" class="text-mist-400">--</span>
+              </span>
+            </td>
+            <td class="whitespace-nowrap font-mono text-mist-300">{{ formatDate(row.createdAt) }}</td>
+            <td class="whitespace-nowrap">
+              <span class="font-mono text-mist-300">{{ formatDateTime(row.expiresAt) }}</span>
+              <app-status-badge *ngIf="row.expired" class="ml-2" status="EXPIRED" />
+            </td>
+            <td class="space-x-2 whitespace-nowrap text-right sm:pr-6">
+              <button type="button" (click)="action.set({ kind: 'resend', invitation: row })" [attr.aria-label]="'Resend the invitation of ' + row.email" class="ui-btn ui-btn-secondary ui-btn-sm">Resend</button>
+              @if (!row.paid) {
+                <button type="button" (click)="action.set({ kind: 'cancel', invitation: row })" [attr.aria-label]="'Cancel the invitation of ' + row.email" class="ui-btn ui-btn-danger ui-btn-sm">Cancel</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="ui-empty">No invitation is waiting.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="ui-hint border-t border-white/[0.08] px-5 py-4 sm:px-6">The invitation of somebody who subscribed cannot be canceled: they paid for it. Their subscription is canceled in Stripe.</p>
+</section>
+
+@if (action(); as current) {
+  <app-invitation-action [action]="current" (done)="afterAction()" (closed)="action.set(null)" />
+}
