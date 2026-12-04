@@ -106,11 +106,138 @@ describe('ScanComponent', () => {
     http.expectNone(BASE);
   });
 
-  it('asks for the location after recording and never waits for it', () => {
+  // --- Location to clock in ---
+
+  const HERE = { latitude: 1, longitude: 2, accuracy: 3 };
+  const CONFLICT = { status: 409, statusText: 'Conflict' };
+
+  function refuse(path: string, code: string, message = 'x') {
+    const request = http.expectOne(`${BASE}/${path}`);
+    request.flush({ code, message }, CONFLICT);
+    return request.request.body;
+  }
+
+  it('finds the phone when the step is a clock-in and repeats the same step with the position', () => {
+    open();
+    http.expectOne(BASE).flush(sign(true));
+    const first = http.expectOne(`${BASE}/scan`);
+    expect(first.request.body.position).toBeUndefined();
+    expect(getPosition).not.toHaveBeenCalled();
+    first.flush({ code: 'LOCATION_REQUIRED', message: 'x' }, CONFLICT);
+
+    expect(text()).toContain('Checking your location');
+    expect(getPosition).toHaveBeenCalledTimes(1);
+    expect(getPosition.calls.mostRecent().args[2].enableHighAccuracy).toBeTrue();
+    component.scan(); // still busy
+    getPosition.calls.mostRecent().args[0]({ coords: HERE });
+    const second = http.expectOne(`${BASE}/scan`);
+    expect(second.request.body).toEqual({ scanId: first.request.body.scanId, position: HERE });
+    second.flush(result());
+
+    expect(text()).toContain('Clocked in');
+    expect(getPosition).toHaveBeenCalledTimes(1);
+    http.expectNone(`${BASE}/location`);
+  });
+
+  it('explains a blocked location and tries again', () => {
+    open();
+    http.expectOne(BASE).flush(sign(true));
+    const { scanId } = refuse('scan', 'LOCATION_REQUIRED');
+    getPosition.calls.mostRecent().args[1]({ code: 1 });
+    expect(text()).toContain('Allow your location to clock in');
+    expect(text()).toContain('Nothing was recorded');
+    expect(replaceState).not.toHaveBeenCalled();
+
+    button('Try again').click();
+    expect(getPosition).toHaveBeenCalledTimes(2);
+    getPosition.calls.mostRecent().args[0]({ coords: HERE });
+    const again = http.expectOne(`${BASE}/scan`);
+    expect(again.request.body.scanId).toBe(scanId);
+    again.flush(result());
+    expect(component.phase()).toBe('result');
+  });
+
+  it('accepts a rough position when the precise one takes too long', () => {
+    open();
+    http.expectOne(BASE).flush(sign(true));
+    refuse('scan', 'LOCATION_REQUIRED');
+    getPosition.calls.mostRecent().args[1]({ code: 3 });
+    expect(component.phase()).toBe('locating');
+    expect(getPosition.calls.mostRecent().args[2].enableHighAccuracy).toBeFalse();
+    getPosition.calls.mostRecent().args[1]({ code: 3 });
+    expect(text()).toContain('We could not find your location');
+  });
+
+  it('does not wait forever for the permission, and ignores a late answer', () => {
+    jasmine.clock().install();
+    try {
+      open();
+      http.expectOne(BASE).flush(sign(true));
+      refuse('scan', 'LOCATION_REQUIRED');
+      const [late] = getPosition.calls.mostRecent().args;
+      jasmine.clock().tick(75000);
+      expect(component.phase()).toBe('location');
+      late({ coords: HERE });
+      http.expectNone(`${BASE}/scan`);
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+
+  it('says how far the workplace is, and lets the worker try again on arrival', () => {
+    open();
+    http.expectOne(BASE).flush(sign(true));
+    refuse('scan', 'LOCATION_REQUIRED');
+    getPosition.calls.mostRecent().args[0]({ coords: HERE });
+    refuse('scan', 'OUTSIDE_AREA', 'You are about 1.1 km from Main office.');
+    expect(text()).toContain('You are not at the workplace');
+    expect(text()).toContain('You are about 1.1 km from Main office.');
+
+    button('Try again').click();
+    getPosition.calls.mostRecent().args[0]({ coords: HERE });
+    refuse('scan', 'LOCATION_NOT_PRECISE');
+    expect(text()).toContain('not precise enough');
+
+    button('Try again').click();
+    getPosition.calls.mostRecent().args[0]({ coords: HERE });
+    http.expectOne(`${BASE}/scan`).error(new ProgressEvent('error'));
+    expect(text()).toContain('No connection');
+    button('Retry').click();
+    getPosition.calls.mostRecent().args[0]({ coords: HERE });
+    http.expectOne(`${BASE}/scan`).flush(result());
+    expect(text()).toContain('Clocked in');
+    expect(text()).not.toContain('could not reach');
+  });
+
+  it('checks the place of a clock-in that was chosen', () => {
+    open();
+    http.expectOne(BASE).flush(sign(true));
+    http.expectOne(`${BASE}/scan`).flush(result({ status: 'CHOOSE', timeLogId: null, eventType: null, timestamp: null, choices: ['CLOCK_IN'] }));
+    button('Clock in').click();
+    const { scanId } = refuse('punch', 'LOCATION_REQUIRED');
+    getPosition.calls.mostRecent().args[0]({ coords: HERE });
+    const punch = http.expectOne(`${BASE}/punch`);
+    expect(punch.request.body).toEqual({ scanId, action: 'CLOCK_IN', position: HERE });
+    punch.flush(result());
+    expect(component.phase()).toBe('result');
+  });
+
+  it('does not ask for the location again when a clock-in is corrected', () => {
+    open();
+    http.expectOne(BASE).flush(sign(true));
+    http.expectOne(`${BASE}/scan`).flush(result({ fixes: ['FORGOT_CLOCK_IN'] }));
+    button('forgot to clock in').click();
+    http.expectOne(`${BASE}/fix`).flush(result({ eventType: 'SALIDA' }));
+    expect(getPosition).not.toHaveBeenCalled();
+  });
+
+  // --- Location of the other records ---
+
+  it('asks for the location of a clock-out after recording and never waits for it', () => {
     open();
     http.expectOne(BASE).flush(sign(true));
     expect(getPosition).not.toHaveBeenCalled();
-    http.expectOne(`${BASE}/scan`).flush(result());
+    http.expectOne(`${BASE}/scan`).flush(result({ eventType: 'SALIDA' }));
     expect(component.phase()).toBe('result');
 
     const [ok, , options] = getPosition.calls.mostRecent().args;
@@ -126,7 +253,7 @@ describe('ScanComponent', () => {
   it('reports a denied location', () => {
     open();
     http.expectOne(BASE).flush(sign(true));
-    http.expectOne(`${BASE}/scan`).flush(result());
+    http.expectOne(`${BASE}/scan`).flush(result({ eventType: 'SALIDA' }));
     getPosition.calls.mostRecent().args[1]({ code: 1 });
     expect(http.expectOne(`${BASE}/location`).request.body).toEqual({ timeLogId: 7, denied: true });
   });
@@ -134,7 +261,7 @@ describe('ScanComponent', () => {
   it('asks for the location on a repeated scan, in case the first page was closed too early', () => {
     open();
     http.expectOne(BASE).flush(sign(true));
-    http.expectOne(`${BASE}/scan`).flush(result({ status: 'ALREADY_RECORDED' }));
+    http.expectOne(`${BASE}/scan`).flush(result({ status: 'ALREADY_RECORDED', eventType: 'SALIDA' }));
     expect(getPosition).toHaveBeenCalledTimes(1);
     expect(text()).toContain('Already recorded');
   });
