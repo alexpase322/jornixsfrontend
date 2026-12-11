@@ -3,7 +3,7 @@
     @case ('password') {
       <form [formGroup]="passwordForm" (ngSubmit)="submitPassword()" novalidate>
         <label for="email" class="ui-label">E-mail</label>
-        <input id="email" type="email" formControlName="email" class="form-input" autocomplete="username" inputmode="email">
+        <input id="email" type="email" formControlName="email" class="form-input" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false">
         <p *ngIf="passwordForm.controls.email.invalid && passwordForm.controls.email.touched" class="ui-field-error">Enter a valid e-mail address.</p>
 
         <label for="password" class="ui-label mt-5">Password</label>
@@ -88,7 +88,7 @@
     @case ('request') {
       <form [formGroup]="requestForm" (ngSubmit)="submitRequest()" novalidate>
         <label for="request-email" class="ui-label">E-mail</label>
-        <input id="request-email" type="email" formControlName="email" class="form-input" autocomplete="username" inputmode="email">
+        <input id="request-email" type="email" formControlName="email" class="form-input" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false">
         <p *ngIf="requestForm.invalid && requestForm.touched" class="ui-field-error">Enter a valid e-mail address.</p>
 
         <div *ngIf="errorMessage()" class="ui-alert ui-alert-error mt-5" role="alert">{{ errorMessage() }}</div>

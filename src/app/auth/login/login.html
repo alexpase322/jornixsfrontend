@@ -10,6 +10,8 @@
         placeholder="you@company.com"
         autocomplete="email"
         inputmode="email"
+        autocapitalize="none"
+        spellcheck="false"
       />
       <p *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched" class="ui-field-error">
         Enter a valid e-mail address.
